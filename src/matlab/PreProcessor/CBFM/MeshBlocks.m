@@ -42,7 +42,7 @@ function MeshBlocks(CBFM, Const, Geom)
     end
 
     Display(Const, ['2) Meshing ' num2str(CBFM.TotalNumberOfBlocks) ' array blocks, if possible, translation symmetry will be used...']);
-    h = waitbar(0, 'Meshing array blocks...');
+    progressStep = max(1, ceil(CBFM.TotalNumberOfBlocks / 5));
     for BlockNo = 1:CBFM.TotalNumberOfBlocks
         Polygons = [];
         BoundaryNodes = [];
@@ -128,9 +128,9 @@ function MeshBlocks(CBFM, Const, Geom)
             save(['MeshOfBlock' num2str(BlockNo) '.mat'], 'Mesh', 'Geom');
             cd(ProjectPath);
         end
-        waitbar(1 / CBFM.TotalNumberOfBlocks * BlockNo);
+        if mod(BlockNo, progressStep) == 0 || BlockNo == CBFM.TotalNumberOfBlocks
+            fprintf('Meshed %d of %d blocks\n', BlockNo, CBFM.TotalNumberOfBlocks);
+        end
     end
-
-    close(h);
 
     return

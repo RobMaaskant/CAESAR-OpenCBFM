@@ -11,13 +11,20 @@
 
 3. Review the geometry and port order before interpreting results. A local MATLAB installation and compiled kernels are needed to solve. Without them the agent can prepare code and inspect saved results. See [the interface](docs/API.md), [more prompts](prompts/README.md) and [the interactive projects](docs/index.html).
 
+## Validate a small array first
+
+For every new element or layout, solve a small representative array with both CBFM and direct MoM. Match the metal mesh, excitation, feed order, ground, frequency and solver parameters. Choose tolerances for the requested observables before scaling up. Compare complex matrices in relative Frobenius norm and give the largest absolute difference in ohms. Check fields directly when claiming field accuracy.
+
+Repeat the passivity and reciprocity checks on the full array. A small-array comparison cannot bound full-array error. Investigate failed checks before using the result. Test mesh refinement and basis sensitivity separately for design decisions.
+
+
 ## MATLAB walkthrough
 
 **Goal** — solve seven crossed dipoles at 150 MHz, inspect a 14 × 14 complex impedance matrix and compare it with direct MoM. Then extend the line to eleven sites. The time listed for the 11-site benchmark excludes the separate seven-site example.
 
 ## 1. Explore before compiling
 
-Extract the entire ZIP into a writable local folder. Open **docs/index.html** directly in a browser. Choose *Radio telescope → 3D currents → One element* to see both polarizations. Choose *Vivaldi tiles → Seven tiles* to see the repeated structure. Drag to rotate, use + and − to zoom, or focus the canvas and use the arrow keys. Choose **Surface current** to inspect the solved current density on the conductors. Point or tap on a triangle to read A/m and dB relative to the model peak. Change the range to 120 dB to reveal weaker induced currents on distant screens. **Geometry** removes the current colours.
+Extract the entire ZIP into a writable local folder. Open **docs/index.html** directly in a browser. Choose *Radio telescope → 3D currents → One element* to see both polarizations. Choose *Vivaldi tiles → Seven tiles* to see the repeated structure. Drag to rotate, use + and − to zoom, or focus the canvas and use the arrow keys. Pause rotation and point or tap on a triangle to read A/m and dB relative to the model peak. Change the range to 120 dB to reveal weaker induced currents on distant screens. Use **Mesh** to inspect triangle edges.
 
 With MATLAB alone, set Current Folder to the directory containing [first_array.m](first_array.m) and [CompileAll.m](CompileAll.m). Run `check_release` to check the saved data. For an angular comparison without a new solve, run
 

@@ -17,7 +17,23 @@ Compute mutual coupling, surface currents and radiation patterns for finite arra
 
 3. Review the geometry and port order before interpreting results. A local MATLAB installation and compiled kernels are needed to solve. Without them the agent can prepare code and inspect saved results. See [the interface](docs/API.md), [more prompts](prompts/README.md) and [the interactive projects](docs/index.html).
 
-### Two worked designs
+## Validate a small array first
+
+For every new element or layout, solve a small representative array with both CBFM and direct MoM. Match the metal mesh, excitation, feed order, ground, frequency and solver parameters. Choose tolerances for the requested observables before scaling up. Compare complex matrices in relative Frobenius norm and give the largest absolute difference in ohms. Check fields directly when claiming field accuracy.
+
+Repeat the passivity and reciprocity checks on the full array. A small-array comparison cannot bound full-array error. Investigate failed checks before using the result. Test mesh refinement and basis sensitivity separately for design decisions.
+
+
+## Two large aperture studies
+
+Both use the EFIE at 150 MHz in free space above an infinite PEC ground plane. The examples apply a Gaussian voltage taper V = exp(−3(x²+y²)/a²) volts, where a is the maximum absolute site coordinate. All feed phases are zero. Current maps combine the unit-voltage solutions, with a single colour scale for the entire aperture.
+
+- [289 rectangular loops](docs/loops.pdf) · [driver](examples/loops/run_loops.m) · [data](examples/loops/data.mat). First solve nine loops at 1.50 m pitch. The relative impedance difference against direct MoM is 0.00000857%.
+- [253 director stacks](docs/directors.pdf) · [driver](examples/directors/run_directors.m) · [data](examples/directors/data.mat). First solve a five-site cross at 1.05 m pitch. The relative difference is 0.0130%. Two passive strips per site bring the total to 759 conductors.
+
+Run check_release to repeat the comparisons and test the full port spaces from saved matrices. The two small-array errors quantify basis reduction for the specified meshes. The large models lack a full direct reference. Inspect the PDF checks before using the results.
+
+### Two introductory designs
 
 | Layout | First-polarization coupling | Relative impedance error against direct MoM |
 |---|---|---|
@@ -26,13 +42,13 @@ Compute mutual coupling, surface currents and radiation patterns for finite arra
 
 Both use 150 MHz, aligned crossed dipoles and an infinite PEC ground plane. The error is the Frobenius norm of the matrix difference divided by the direct MoM norm on the same mesh. This checks reduction only.
 
-Credits: ASTRON, LOFAR (station) · Credits: ASTRON, EMBRACE (tiles and slots)
+Credits: ASTRON, LOFAR project (station) · Credits: ASTRON, EMBRACE project (tiles and slots)
 
 | One tile • 16 crossed dipoles | Full station • 768 dual-polarized sites |
 |---|---|
 | ![Surface current magnitude on the driven tile and its continuous screen](docs/station-tile.png) | ![Surface current magnitude on the 48 finite screens and crossed dipoles](docs/station-levels.png) |
 
-**Explore without MATLAB.** Download and extract the ZIP, then open **docs/index.html** in a browser. Rotate the model and switch between the full station, one tile and one element. **Surface current** shows the computed current magnitude on the metal. Point or tap to read A/m. See [the display conventions](MANUAL.md#surface-currents-in-3d). The template tabs also include current distributions, impedance plots and radiation patterns.
+**Explore without MATLAB.** Download and extract the ZIP, then open **docs/index.html** in a browser. Rotate the model and switch between the full station, one tile and one element. **Surface current** shows the computed current magnitude on the metal. Pause and point or tap to read A/m. See [the display conventions](MANUAL.md#surface-currents-in-3d). The template tabs also include current distributions, impedance plots and radiation patterns.
 
 ## Run your first simulation
 

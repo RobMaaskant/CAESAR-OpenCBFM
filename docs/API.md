@@ -2,6 +2,25 @@
 
 Read the build instructions in [START_HERE](../START_HERE.md). Start MATLAB at the extracted root. For a first check, run check_release. CompileAll builds the native tools. Use a short writable path.
 
+## Validate first and scale up
+
+Run either driver from the root after CompileAll.
+
+```matlab
+[result, folder] = design_aperture('loops', 8);
+[result, folder] = design_aperture('directors', 9);
+```
+
+The second argument is an integer lattice radius from 1 through 10. Loops occupy a square with 2r+1 sites per side. The circular array includes integer points satisfying x²+y² ≤ r². Edit a separate copy of aperture_geometry.m for other pitches, strip lengths or feed locations. Check clearance, electrical connections and port order after changes. Keep the centre of each feed on a shared mesh edge.
+
+Both metal-only projects use 150 MHz, infinite PEC at z = 0, 40 mm strip width, 65 mm nominal mesh spacing and a CBF singular value cutoff of 1/25000. ACA is disabled. Geometry and feeds are in metres. The loops are horizontal at z = 0.50 with a 0.52 by 0.48 outer footprint. The 0.92 m driven strip and 0.84 and 0.78 m directors lie at z = 0.50, 0.84 and 1.18. Sites are referenced to the feed.
+
+The driver first solves radius 1 at the selected pitch. It stops before the large solve if the relative impedance matrix difference from direct MoM reaches 0.1%. This is an example target. Set tolerances appropriate to the question. On the full array it checks that the Hermitian part of Z is positive semidefinite to roundoff and that the relative Frobenius difference between Z and its transpose is below 0.0001. Inspect output from failed runs as diagnostics only.
+
+Each examples folder has a data.mat with smallZ and directZ (small test), Z (full reduced model), xy (metres) and voltage (volts). Compute accepted power in watts from 0.5 * real(voltage' * (Z \ voltage)) using peak phasors. See the worked drivers for plotting and use check_release for saved-data verification.
+
+**Spacing matters.** A 17 × 17 loop lattice at 0.80 m pitch failed passivity with a minimum eigenvalue of −0.0000733 Ω, despite a 0.000945% small-array difference. A real basis also failed. The cause remains unresolved. Use the checked 1.50 m design for this exercise. Passing at one pitch does not establish accuracy at another.
+
 ## Choose a template
 
 | Need | Start with | What to keep |

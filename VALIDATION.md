@@ -13,6 +13,24 @@ The repository includes saved arrays and plots for all seven cases. Run `check_r
 
 For the station, the 10,752-mode matrix differs by 4.74% from the largest retained basis. The last enrichment changes the matrix by 2.05% relative to the preceding solution. The [five-level study](validation/LOFAR-convergence.csv) uses one mesh. A direct station comparison and mesh convergence remain open. The slot geometry is a reconstruction. A connector comparison needs an appropriate feed model.
 
+
+## Two large aperture studies
+
+Both use the EFIE at 150 MHz in free space above an infinite PEC ground plane. The examples apply a Gaussian voltage taper V = exp(−3(x²+y²)/a²) volts, where a is the maximum absolute site coordinate. All feed phases are zero. Current maps combine the unit-voltage solutions, with a single colour scale for the entire aperture.
+
+- [289 rectangular loops](docs/loops.pdf) · [driver](examples/loops/run_loops.m) · [data](examples/loops/data.mat). First solve nine loops at 1.50 m pitch. The relative impedance difference against direct MoM is 0.00000857%.
+- [253 director stacks](docs/directors.pdf) · [driver](examples/directors/run_directors.m) · [data](examples/directors/data.mat). First solve a five-site cross at 1.05 m pitch. The relative difference is 0.0130%. Two passive strips per site bring the total to 759 conductors.
+
+Run check_release to repeat the comparisons and test the full port spaces from saved matrices. The two small-array errors quantify basis reduction for the specified meshes. The large models lack a full direct reference. Inspect the PDF checks before using the results.
+
+See [the scope and spacing limits](docs/API.md) for the dense loop case.
+
+## Validate a small array first
+
+For every new element or layout, solve a small representative array with both CBFM and direct MoM. Match the metal mesh, excitation, feed order, ground, frequency and solver parameters. Choose tolerances for the requested observables before scaling up. Compare complex matrices in relative Frobenius norm and give the largest absolute difference in ohms. Check fields directly when claiming field accuracy.
+
+Repeat the passivity and reciprocity checks on the full array. A small-array comparison cannot bound full-array error. Investigate failed checks before using the result. Test mesh refinement and basis sensitivity separately for design decisions.
+
 ## Angular error against full MoM
 
 ![Field errors at 19 polar angles](docs/field-error.png)

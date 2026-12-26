@@ -82,27 +82,36 @@ function EM_Main(plots, elementCount)
 
     % Use characteristic basis functions when true and full MoM when false.
     Const.CBFMethod = true;
-    if isscalar(elementCount)
-        Distance = 0.8;
-        half = (elementCount - 1) / 2;
-        sites = [0, -(1:half), 1:half].';
-        positions = [Distance * sites, zeros(elementCount, 2)];
+    custom = isstruct(elementCount);
+    if custom
+        [CBFM.Block, xy] = aperture_geometry(elementCount.kind, elementCount.radius);
+        portCount = size(xy, 1);
+        Const.FarField = false;
+        Const.FreqVoltageGainPatterns = [];
     else
-        % One row per site, with both polarizations in the same orientation.
-        positions = [elementCount, zeros(size(elementCount, 1), 1)];
-        elementCount = size(positions, 1);
+        if isscalar(elementCount)
+            Distance = 0.8;
+            half = (elementCount - 1) / 2;
+            sites = [0, -(1:half), 1:half].';
+            positions = [Distance * sites, zeros(elementCount, 2)];
+        else
+            % One row per site, with both polarizations in the same orientation.
+            positions = [elementCount, zeros(size(elementCount, 1), 1)];
+            elementCount = size(positions, 1);
+        end
+        % Define the local metal surfaces for a single representative block.
+        CBFM.Block(1).Polygons = Read3DT(fullfile(fileparts(mfilename('fullpath')), 'HBA_DualPolElement.3dt'));
+        % Translate that block to every listed [x y z] position in metres.
+        CBFM.Block(1).BlockArrayPositions = positions;
+        % Set the edge node spacing of the block polygons in metres.
+        CBFM.Block(1).ResolutionBoundaryNodes = 0.0423;
+        % Set the interior mesh spacing on the block in metres.
+        CBFM.Block(1).CellSize = 0.0423;
+        % Locate feeds in the local coordinates of the block, before translation.
+        CBFM.Block(1).Ports = [0 0 0.4475
+                               0 0 0.4575];
+        portCount = 2 * elementCount;
     end
-    % Define the local metal surfaces for a single representative block.
-    CBFM.Block(1).Polygons = Read3DT(fullfile(fileparts(mfilename('fullpath')), 'HBA_DualPolElement.3dt'));
-    % Translate that block to every listed [x y z] position in metres.
-    CBFM.Block(1).BlockArrayPositions = positions;
-    % Set the edge node spacing of the block polygons in metres.
-    CBFM.Block(1).ResolutionBoundaryNodes = 0.0423;
-    % Set the interior mesh spacing on the block in metres.
-    CBFM.Block(1).CellSize = 0.0423;
-    % Locate feeds in the local coordinates of the block, before translation.
-    CBFM.Block(1).Ports = [0 0 0.4475
-                           0 0 0.4575];
     % Retain modes with singular value above the largest divided by this value.
     CBFM.Threshold = 25000;
     % Show the normalized singular values and the truncation level.
@@ -124,7 +133,7 @@ function EM_Main(plots, elementCount)
     % Set the minimum block separation for ACA in wavelengths.
     CBFM.SetMinACABlockDist = 0.5;
     % Specify port drives in volts. An identity matrix excites one port at a time.
-    CBFM.ExcitationField.Vin = eye(2 * elementCount);
+    CBFM.ExcitationField.Vin = eye(portCount);
     % Specify incident waves as [Etheta Ephi theta phi] in V/m and radians.
     CBFM.ExcitationField.PW = [];
     % Set the polar step in radians for the waves used to construct local modes.
@@ -167,6 +176,7 @@ function EM_Main(plots, elementCount)
     % Mesh the structure, solve the frequency points and display selected results.
     [Const, CBFM] = RunPreProcessor(Geom, Mesh, Const, ExcitationField, CBFM, Array);
     RunEMSimulator(Const, CBFM, ExcitationField, Array);
+    if custom, return; end
     RunPostProcessor(Const);
 
     if plots

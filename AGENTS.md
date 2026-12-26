@@ -1,5 +1,12 @@
 # Working with CAESAR OpenCBFM
 
+
+## Validate a small array first
+
+For every new element or layout, solve a small representative array with both CBFM and direct MoM. Match the metal mesh, excitation, feed order, ground, frequency and solver parameters. Choose tolerances for the requested observables before scaling up. Compare complex matrices in relative Frobenius norm and give the largest absolute difference in ohms. Check fields directly when claiming field accuracy.
+
+Repeat the passivity and reciprocity checks on the full array. A small-array comparison cannot bound full-array error. Investigate failed checks before using the result. Test mesh refinement and basis sensitivity separately for design decisions.
+
 ## Start a new project
 
 Read docs/API.md and prompts/README.md. Check the request against the metal-only PEC EFIE scope before coding. Explain incompatible material or feed assumptions and obtain agreement before simplifying physics. Create my_projects/<name>/ with a parameterized driver and a short run guide. Use examples/ as worked demonstrations. Preserve Projects/ as templates. Distinguish voltage-drive currents from impedance columns. Validate geometry and ports before solving. Compare with direct MoM for small translated layouts and report convergence limitations. Deliver source, numerical data, figures and a PDF with the request, setup, checks, actual software and model versions if available, and unresolved limitations. Mark unexecuted steps explicitly.

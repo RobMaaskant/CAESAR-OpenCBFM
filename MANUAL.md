@@ -36,7 +36,7 @@ The viewer uses the magnitude of the complex three-component surface current den
 
 **Station geometry.** All 16 sites in each tile share one conducting 5 × 5 m screen. There are 48 separate screens and 15 cm gaps between adjacent tiles. The mesh contains 281,856 ground triangles with 1,200 m² of total area and 960 m of exterior boundary. No internal slot edges were found. The one-element view crops the screen for inspection. Selecting another tile changes only the view, leaving the excitation on tile 1.
 
-**Distinguish the layers.** Surface current includes the dipoles and the finite ground screens. Geometry shows metal without a field overlay. For models with an ideal infinite ground plane, the plane itself is implicit.
+The station current map includes the dipoles and finite ground screens. Pause rotation and point at a triangle for a reading. For models with an ideal infinite ground plane, the plane itself is implicit.
 
 **Numerical source.** The reconstruction uses GetCurCentroids and the same drive, ground exclusion and basis expansion as [the MATLAB figure exporter](export_cbfm_figures.m). The connected-slot model uses J from TSA112-results.mat. The station retains all 539,904 triangle samples with nine mesh templates and separate magnitudes per site. The finite-image example repeats the 1,422-face tile at the specified offsets. The web data stores magnitudes in single precision and rounds coordinates to 0.1 micrometres. For new input parameters, run the solver and use its outputs for analysis. The website displays the supplied runs.
 

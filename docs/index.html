@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="station.js"></script>
 <script defer src="meshes.js"></script>
+<script defer src="apertures.js"></script>
 <script defer src="designs.js"></script>
 <script defer src="geometry.js"></script>
 <script defer src="app.js"></script>
@@ -30,7 +31,7 @@
 <a class="cta" href="#start">Create your own array ↓</a> <a class="link" href="#lab">Browse templates ↓</a></div>
 <figure><small>Radio telescope &nbsp; / &nbsp; 768 crossed dipoles · 170 MHz</small>
 <div class="three" id="station"></div>
-<figcaption>Credits: ASTRON, LOFAR</figcaption></figure>
+<figcaption>Credits: ASTRON, LOFAR project</figcaption></figure>
 </section>
 <section id="start">
 <small>01 &nbsp; / &nbsp; Your first project</small>
@@ -39,21 +40,22 @@
 <h3>1. Open the archive</h3>
 <p><a class="link" href="https://github.com/RobMaaskant/CAESAR-OpenCBFM/archive/refs/heads/main.zip">Download the ZIP ↓</a> Attach it to your coding agent or open the extracted folder in Codex.</p>
 <h3>2. Describe your array</h3>
-<p>Copy the prompt and edit the dimensions or the question. The builder translates identical crossed dipoles. A new radiator needs its own geometry, feeds and checks.</p>
-<h3>3. Inspect the result</h3>
-<p>Run locally with MATLAB and the compiled kernels. Check the port order, geometry and direct comparison in the report. You can explore the saved results here without MATLAB.</p>
+<p>Copy the prompt and edit the dimensions or the question. Choose loops, director stacks or crossed dipoles. A new radiator needs its own geometry, feeds and checks.</p>
+<h3>3. Validate a small array first</h3>
+<p>Compare a small version with direct MoM in MATLAB before scaling up. Then test passivity and reciprocity on the full array. You can explore the saved results here without MATLAB.</p>
 <a class="link" href="../START_HERE.md">Build instructions ↗</a><a class="link" href="API.md">MATLAB interface ↗</a>
 </div><div><small>Try an L-shaped array</small><blockquote id="starter">Extract the CAESAR OpenCBFM ZIP and read AGENTS.md, START_HERE.md and docs/API.md. Build a new project in my_projects/L_array using five aligned crossed dipoles in an L, three per arm sharing a corner, at 0.90 m pitch and 150 MHz above infinite PEC. Make pitch editable. Compare corner and tip coupling for both polarizations. Check the full impedance matrix against direct MoM. Deliver runnable MATLAB, data, plots and a PDF with geometry, setup, versions, checks and limitations. Preserve the templates and identify anything you could not run.</blockquote>
 <button id="copyStart">Copy starter prompt</button><small id="startStatus" role="status"></small>
 <a class="link" href="../prompts/README.md">More design briefs ↗</a></div></div></section>
 <section id="projects"><small>02 &nbsp; / &nbsp; AI-assisted projects</small>
-<h2>From a line to a grid or a ring</h2>
-<p>Two new layouts built from the same dipole template. Each comparison uses direct MoM on the same mesh at 150 MHz above an infinite PEC plane. It measures the effect of basis reduction. Mesh and feed accuracy need separate checks.</p>
+<h2>Validate small. Then scale up.</h2>
+<p>First compare the complete impedance matrix of a small array with direct MoM on the same mesh. Keep the element, feeds, spacing and solver settings fixed as you scale up. Check reciprocity and passivity again on the full array. These tests cannot establish mesh convergence or the full-array error.</p>
+<p>For example, the 0.80 m loop lattice matched small-array MoM within 0.001% but failed the full passivity test. The loop project below uses a separately tested 1.50 m pitch.</p>
 <div id="designs"></div><div class="experiment"><div>
 <h3 id="question"></h3><blockquote id="brief"></blockquote><button id="copyBrief">Copy project prompt</button><small id="briefStatus" role="status"></small>
-<p id="finding"></p><code id="call"></code>
+<p id="finding"></p><p id="checks"></p><code id="call"></code>
 <a class="link" id="report">PDF report ↗</a><a class="link" id="driver">MATLAB driver ↗</a><a class="link" id="mat">Matrices ↓</a>
-</div><div><div class="three" id="design"></div><figcaption>Credits: ASTRON, LOFAR · Crossed-dipole geometry</figcaption></div></div></section>
+</div><div><div class="three" id="design"></div><figcaption id="designCredit">Credits: ASTRON, LOFAR project · Crossed-dipole geometry</figcaption></div></div></section>
 <section id="validation">
 <small>03 &nbsp; / &nbsp; Validation &nbsp; · &nbsp; 26 December 2026</small>
 <h2>How close is the reduced solution to direct MoM?</h2>
@@ -107,5 +109,5 @@
 
 <a class="link" href="../validation/EMBRACE-comparison.csv">Full MoM comparisons ↓</a>
 </section></main>
-<footer>CAESAR OpenCBFM &nbsp; · &nbsp; LOFAR and EMBRACE examples build on doctoral research at ASTRON, the Netherlands Institute for Radio Astronomy.</footer>
+<footer>CAESAR OpenCBFM &nbsp; · &nbsp; Credits: ASTRON, LOFAR project &nbsp; · &nbsp; Credits: ASTRON, EMBRACE project</footer>
 </body></html>

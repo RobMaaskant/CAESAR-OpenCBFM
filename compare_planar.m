@@ -13,12 +13,14 @@ function result = compare_planar(folder)
     g = d.Geom;
     mesh = d.Mesh;
     ports = double(g.RWGPortIndex(:));
-    positions = g.Ports(1:2:end, :);
+    stride = 1 + (numel(ports) > 1 && isequal(g.Ports(1, 1:2), g.Ports(2, 1:2)));
+    positions = g.Ports(1:stride:end, :);
     sites = size(positions, 1);
     count = size(mesh.RWG, 1);
-    assert(count == 510 * sites && numel(ports) == 2 * sites && d.Const.InfGndPlane);
+    perSite = count / sites;
+    assert(mod(perSite, 1) == 0 && numel(ports) == stride * sites && d.Const.InfGndPlane);
     assert(sites <= 12, 'Dense check limited to 12 sites. Validate a smaller subset.');
-    ids = @(i) (i - 1) * 510 + (1:510);
+    ids = @(i) (i - 1) * perSite + (1:perSite);
     xyz = [g.x g.y g.z];
     ref = mesh.RWG(ids(1), 1:4);
     for i = 1:sites

@@ -20,6 +20,17 @@ function check_release(fresh)
         assert(difference < 2e-5);
         fprintf('%s relative impedance difference %.6g %%\n', design{1}, 100 * difference);
     end
+    % Recompute the small-array errors and check the full port spaces.
+    for design = {'loops', 'directors'}
+        data = load(fullfile(root, 'examples', design{1}, 'data.mat'));
+        expected = 253 + 36 * strcmp(design{1}, 'loops');
+        assert(isequal(size(data.Z), [expected expected]));
+        difference = norm(data.smallZ - data.directZ, 'fro') / norm(data.directZ, 'fro');
+        assert(difference < 1e-3);
+        fprintf('%s small-array relative impedance difference %.6g %%\n', design{1}, 100 * difference);
+        physical = check_port_passivity(data.Z);
+        assert(physical.passive && physical.reciprocity < 1e-4);
+    end
     test_cbfm;
     cd(fullfile(root, 'validation'));
     check_validation;

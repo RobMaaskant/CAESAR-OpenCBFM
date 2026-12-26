@@ -3,6 +3,8 @@
 // visible in the correct order, including on browsers without WebGL.
 function geometryView(host, key) {
     host.stopView?.();
+    const loops = key === 'loops';
+    const aperture = loops || key === 'directors';
     const custom = key === "grid" || key === "ring";
     const station = key === 'HBA48Tiles';
     const line = key === 'HBA_CBFM';
@@ -18,7 +20,7 @@ function geometryView(host, key) {
         model.peak = model.J.reduce((max,x) => Math.max(max,x),0);
     }
     const J = model.J;
-    const drive = custom ? '150 MHz · port 1 driven at 1 V, all other voltages zero' : station ? '170 MHz · 1 V on odd ports 1–31 of the first tile' :
+    const drive = aperture ? '150 MHz · Gaussian voltage taper · 1 V centre · infinite PEC ground' : custom ? '150 MHz · port 1 driven at 1 V, all other voltages zero' : station ? '170 MHz · 1 V on odd ports 1–31 of the first tile' :
         slots ? '1 GHz · slot 29 driven, other gaps matched to 50 Ω' :
         plate ? '300 MHz · plane wave, reduced solution' :
         line ? '150 MHz · first voltage drive, 11 sites' :
@@ -33,10 +35,12 @@ function geometryView(host, key) {
         }
     }
     rescale();
-    const views = station ? ['16-element tile', 'Full station', 'One element'] :
+    const views = aperture ? ['Full array', 'Central nine', 'One element'] : station ? ['16-element tile', 'Full station', 'One element'] :
         vivaldi ? ['Three-element tile', 'Seven tiles', 'One element'] :
         line ? ['Centre sites', 'All 11 sites', 'One element'] : ['Oblique', 'Top'];
-    const notes = station ? [
+    const notes = aperture ? [loops ? '289 rectangular loops · 1.50 m pitch' : '253 driven strips · 506 passive directors · 1.05 m pitch',
+        'Detail from the full solution. All surrounding sites remain in the calculation.',
+        loops ? '0.52 × 0.48 m loop with a feed on the lower rail.' : 'The 0.92 m driven strip sits below 0.84 and 0.78 m directors.'] : station ? [
         '16 crossed dipoles share one continuous 5 × 5 m screen. Adjacent tiles are separated by 15 cm.',
         '48 continuous screens separated by 15 cm gaps. The first tile is driven. Use + for a closer look.',
         'One crossed dipole cropped from the full tile, with 1.25 m of screen. Feed heights are 432.5 and 442.5 mm.'] :
@@ -56,7 +60,7 @@ function geometryView(host, key) {
     const choices = host.querySelector('.viewButtons');
     const tools = host.querySelectorAll('.tools button');
     const xyz = new Float32Array(3*v.length);
-    let wire = false, surface = true;
+    let wire = false;
     let picked = null, tile = 0;
     let mode = 0, yaw, tilt, zoom, faces, offsets, centre, span, drag, frame;
     function preset(index) {
@@ -66,32 +70,31 @@ function geometryView(host, key) {
         yaw = vivaldi ? 1.28 : line ? 0.43 : -0.65;
         tilt = vivaldi ? 0.20 : station ? 0.48 : 0.53;
         if ((plate || slots || custom) && mode === 1) { yaw = 0; tilt = Math.PI/2; }
+        if (aperture) tilt = loops ? .74 : mode === 2 ? .29 : .57;
         if (station && mode === 1) tilt = 0.66;
         if (station && mode === 2) tilt = 0.32;
         offsets = station ? elements.slice(mode===1 ? 0 : tile*16, mode===1 ? 768 : tile*16+(mode===2 ? 1 : 16)) : [[0,0]];
-        centre = station ? [[2.575,2.575,.21],[0,0,.2],[.7,.7,.24]][mode] :
+        centre = aperture ? (loops ? [0,.22,.50] : [0,0,.84]) : station ? [[2.575,2.575,.21],[0,0,.2],[.7,.7,.24]][mode] :
             slots ? [.53125,.46875,.15] : [0,0,plate ? 0 : line || custom ? .33 : .17];
         if (station && mode !== 1) {
             const group = elements.slice(tile*16,tile*16+16);
             for (let j=0; j<2; j++) centre[j] = mode===0 ? (group[0][j]+group[15][j])/2 : group[0][j];
         }
-        span = station ? [7.6,58,1.96][mode] : vivaldi ? [.60,3.55,.59][mode] :
+        span = aperture ? (loops ? [36.5,6.65,1.08] : [21.4,4.95,1.55])[mode] : station ? [7.6,58,1.96][mode] : vivaldi ? [.60,3.55,.59][mode] :
             line ? [2.65,9.25,1.17][mode] : custom ? (mode === 1 ? 4.25 : 3.8) : slots ? (mode === 1 ? 1.66 : 1.72) : 1.58;
         faces = [];
         for (let index=0; index<t.length; index++) {
             const [a,b,c] = t[index];
             const x = (v[a][0]+v[b][0]+v[c][0])/3;
             const y = (v[a][1]+v[b][1]+v[c][1])/3;
-            const ground = v[a][2] === 0 && v[b][2] === 0 && v[c][2] === 0;
+            if (aperture && mode) {
+                const bound = (loops ? 1.50 : 1.05) * (mode === 1 ? 1.5 : .5);
+                if (Math.max(Math.abs(x), Math.abs(y-centre[1])) > bound) continue;
+            }
             if (vivaldi && (v[a][2]<0 || v[b][2]<0 || v[c][2]<0)) continue;
             if (vivaldi && Math.abs(y) > [.188,2,.0625][mode]) continue;
             if (line && Math.abs(x) > [1.19,5,.39][mode]) continue;
-            let col = 0;
-            if (!plate && ground) col = 2;
-            else if (vivaldi) col = Math.round(y/.5) % 2 ? 1 : 0;
-            else if (slots) col = Math.abs(v[a][0]-v[b][0]) > Math.abs(v[a][1]-v[b][1]) ? 0 : 1;
-            else if (!plate) col = Math.abs(y) > .00001 ? 1 : 0;
-            faces.push([a*3,b*3,c*3,col,index]);
+            faces.push([a*3,b*3,c*3,index]);
         }
         [...choices.children].forEach((el,i) => el.setAttribute('aria-pressed',mode===i));
         host.querySelector('.caption').textContent = notes[mode] || notes[0];
@@ -99,13 +102,13 @@ function geometryView(host, key) {
         draw();
     }
     function draw() {
-        if (surface) probe.textContent = info;
+        probe.textContent = info;
         const w = canvas.width = drag ? 640 : auto ? 920 : 1320;
         const h = canvas.height = w * 0.69 | 0;
         const image = ctx.createImageData(w,h);
         const pixels = new Uint32Array(image.data.buffer);
         const depth = new Float32Array(w*h).fill(-Infinity);
-        picked = surface && !drag && !auto ? new Int32Array(w*h).fill(-1) : null;
+        picked = !drag && !auto ? new Int32Array(w*h).fill(-1) : null;
         const cs = Math.cos(yaw), sn = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
         const s = w * zoom / span;
         for (let i=0; i<v.length; i++) {
@@ -131,14 +134,8 @@ function geometryView(host, key) {
                 const det=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);
                 if (Math.abs(det)<.001) continue;
                 const du=(cy-ay)/det, dv=(ay-by)/det;
-                const nx=(by-ay)*(cz-az)-(bz-az)*(cy-ay);
-                const ny=(bz-az)*(cx-ax)-(bx-ax)*(cz-az);
-                let light=.64+.36*Math.abs((-.38*nx-.58*ny+.72*det)/Math.sqrt(nx*nx+ny*ny+det*det));
-                const screen=f[3]===2;
-                const sample = station ? start+n-first : f[4];
-                const rgb = surface ? turbo[levels[sample]] : screen ? (station && mode===1 && k<16 ? [89,138,178] : [42,91,125]) :
-                    f[3]===1 || plate ? [68,240,222] : [255,187,78];
-                if (surface) light = 1;
+                const sample = station ? start+n-first : f[3];
+                const rgb = turbo[levels[sample]];
                 const mesh = wire;
                 for (let j=top;j<=bottom;j++) {
                     let u=du*(left-ax)+(ax-cx)*(j-ay)/det;
@@ -148,7 +145,7 @@ function geometryView(host, key) {
                         const at=j*w+i, z=az+u*(bz-az)+q*(cz-az);
                         if (z<depth[at]) continue;
                         depth[at]=z;
-                        let shade=light;
+                        let shade=1;
                         if(mesh && Math.min(u,q,1-u-q)<.027) shade*=.48;
                         if (picked) picked[at] = sample;
                         pixels[at]=0xff000000 | (rgb[2]*shade<<16) | (rgb[1]*shade<<8) | (rgb[0]*shade|0);
@@ -213,9 +210,6 @@ function geometryView(host, key) {
         host.querySelector('.tools').append(button);
     }
     toggle('Mesh', on => { wire = on; });
-    const modes = document.createElement('div');
-    modes.className = 'layers';
-    host.prepend(modes);
     const panel = document.createElement('div');
     panel.className = 'surfaceScale';
     panel.innerHTML = '<div class="scaleRow"><b>Surface |J|</b><label>Range <select aria-label="Surface current range"></select></label></div>' +
@@ -235,7 +229,7 @@ function geometryView(host, key) {
     });
     spectrum.append(ramp);
     const probe = panel.querySelector('.probe');
-    const info = 'Peak '+model.peak.toPrecision(4)+' A/m · Point or tap to sample';
+    const info = 'Peak '+model.peak.toPrecision(4)+' A/m · Pause or tap to sample';
     probe.textContent = info;
     function inspectSurface(event) {
         if (!picked) return;
@@ -268,20 +262,6 @@ function geometryView(host, key) {
         tileControl.append(select);
         choices.after(tileControl);
     }
-    const names = ['Surface current','Geometry'];
-    names.forEach((label,i)=>{
-        const btn = document.createElement('button');
-        btn.textContent = label;
-        btn.setAttribute('aria-pressed',i===0);
-        btn.onclick=()=>{
-            for (const other of modes.children) other.setAttribute('aria-pressed',other===btn);
-            surface=i===0;
-            panel.hidden=!surface;
-            probe.textContent=info;
-            draw();
-        };
-        modes.append(btn);
-    });
     // Render only visible models. Respect reduced motion and pause on inspection.
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let auto = !motion.matches, visible = false, loop = 0, last = 0, phase = 0;
@@ -321,9 +301,6 @@ function geometryView(host, key) {
     };
     canvas.addEventListener('pointerdown',stopSpin);
     canvas.addEventListener('keydown',stopSpin);
-    canvas.addEventListener('pointermove', e => {
-        if (e.pointerType === 'mouse' && auto) { stopSpin(); inspectSurface(e); }
-    });
     const observer = new IntersectionObserver(entries=>{
         visible = entries[0].isIntersecting;
         syncSpin();

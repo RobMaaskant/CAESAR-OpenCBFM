@@ -27,7 +27,9 @@ function folder = run_cbfm(name, plots, elementCount, resume)
     assert(~isempty(index), 'Choose one of these projects: %s', strjoin(labels, ', '));
     if ~isempty(elementCount)
         assert(index == 2, 'The element count applies only to HBA_CBFM.');
-        if isscalar(elementCount)
+        if isstruct(elementCount)
+            aperture_geometry(elementCount.kind, elementCount.radius);
+        elseif isscalar(elementCount)
             validateattributes(elementCount, {'numeric'}, {'real', 'finite'});
             assert(ismember(elementCount, [7 11]), 'Choose 7 or 11 HBA elements.');
         else
