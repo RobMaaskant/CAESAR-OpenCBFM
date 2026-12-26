@@ -288,10 +288,9 @@ function geometryView(host, key) {
         tileControl.append(select);
         choices.after(tileControl);
     }
-    // Render only visible models. Respect reduced motion and pause on inspection.
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const requestedRotation = new URLSearchParams(location.search).get('rotate') === '1';
-    let auto = requestedRotation || !motion.matches, visible = false, loop = 0, last = 0, phase = 0;
+    // Start each visible model in motion. Use ?rotate=0 for a static review.
+    let auto = new URLSearchParams(location.search).get('rotate') !== '0';
+    let visible = false, loop = 0, last = 0, phase = 0;
     const spin = document.createElement('button');
     host.querySelector('.tools').prepend(spin);
     function tick(now) {
@@ -333,13 +332,11 @@ function geometryView(host, key) {
     });
     observer.observe(canvas);
     document.addEventListener('visibilitychange',syncSpin);
-    motion.addEventListener('change',stopSpin);
     host.stopView = () => {
         observer.disconnect();
         cancelAnimationFrame(loop);
         cancelAnimationFrame(frame);
         document.removeEventListener('visibilitychange',syncSpin);
-        motion.removeEventListener('change',stopSpin);
     };
     syncSpin();
     preset(station || vivaldi || line ? 1 : 0);
