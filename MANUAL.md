@@ -57,7 +57,14 @@ setenv('OPENCBFM_MATRIX_STORAGE','auto');
 runs = benchmark_cbfm('HBA_CBFM', 3);
 ~~~
 
-Compile first. Each trial times a fresh call to run_cbfm without figures or checkpoint reuse. The median and range describe repeatability. Page 23 and the [original timings](validation/benchmarks.csv) describe R2. The 26 December 2026 rerun of all seven cases took 56 min 42 s. See the [timing comparison](validation/reproduction/README.md) and [guide supplement](docs/OpenCBFM-Validation.pdf). Both series are single observations. Counts cover selected temporary matrix files present at return.
+Compile first. Each trial times a full call to run_cbfm. Use repeated trials to estimate the median and range on your computer.
+
+**Seven simulations passed in 56 min 42 s on 26 December 2026.**
+
+Dell Pro 14 Plus PB14250 · Intel Core Ultra 7 255U (12 cores, 14 logical processors) · 32 GB RAM<br>
+Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64
+
+Each case ran once in a new folder with figures disabled and automatic matrix storage. The station started without checkpoints. The total uses unrounded times and excludes compilation and post-run checks. System load was uncontrolled. See page 23 of the guide, the [per-case results](validation/reproduction/README.md) and the [validation summary](docs/OpenCBFM-Validation.pdf).
 
 ## Interconnected tapered-slot array
 

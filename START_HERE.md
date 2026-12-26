@@ -23,4 +23,4 @@ check_port_passivity(folder)
 
 Pass `true` as the second argument to display plots. Results are written to `runs/`. For a new geometry, work on a copy and retain the reference files. See [the manual](MANUAL.md) for all seven examples, memory settings and station checkpoint reuse.
 
-Avoid adding the entire repository with `genpath`. Standalone validation helpers share names with project functions. Calling `verify_cbfm` or `export_cbfm_figures` without arguments starts all seven simulations. Check [fresh and archived timings](validation/reproduction/README.md) before starting long jobs.
+Avoid adding the entire repository with `genpath`. Standalone validation helpers share names with project functions. Calling `verify_cbfm` or `export_cbfm_figures` without arguments starts all seven simulations. Check [measured computation times](validation/reproduction/README.md) before starting long jobs.

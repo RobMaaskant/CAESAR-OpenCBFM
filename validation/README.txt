@@ -88,13 +88,10 @@ Plan for several hours and substantial RAM. At 19,200 modes one dense
 complex double matrix alone takes about 5.5 GiB.
 
 Benchmark scope
-benchmarks.csv reports one fresh MATLAB run per example. The perturbed
-array was timed again after enabling shared transfer in both directions.
-That trial (429.687 s) replaces the earlier timing (760.835 s) that
-used file pages for reduced blocks. Port Z and reduced transmit currents
-matched exactly in MATLAB. Other system load was uncontrolled. All other timings use
-the same solver paths as the earlier RAM series. Single samples provide
-no estimate of timing variability. See page 23 of the guide.
+Dell Pro 14 Plus PB14250 · Intel Core Ultra 7 255U (12 cores, 14 logical processors) · 32 GB RAM
+Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64
+Each case ran once in a new folder with figures disabled and automatic matrix storage. The station started without checkpoints. The total uses unrounded times and excludes compilation and post-run checks. System load was uncontrolled.
+benchmarks.csv lists elapsed seconds and port checks for each case.
 The file counts include Z1.mat, Upper*.mat, Lower*.mat,
 ZMoMReduced1_*.mat and YMoM_Block*.mat in EM_Output/Temp at exit.
 They do not measure total disk activity. The seven-site reference,
@@ -117,4 +114,3 @@ The second compares the cached PEC kernel against a native block sample.
 Fresh comparison, 26 December 2026
 All seven cases passed in 56 minutes 42 seconds of solver time. See
 reproduction/README.md, reproduction/timings.csv and reproduction/differences.csv.
-The original benchmarks.csv, metrics.json and guide retain the R2 observations.

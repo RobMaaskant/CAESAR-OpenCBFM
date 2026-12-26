@@ -31,7 +31,7 @@
   "multilevel_worst_drive_pct": 0.006005618503891979,
   "multilevel_Z_vs_prediction_pct": 4.474410936285607e-12,
   "multilevel_field_vs_prediction_pct": 5.884606200716476e-12,
-  "multilevel_seconds": 1244.512755,
+  "multilevel_seconds": 244.674967,
   "lofar_rwg": 683904,
   "lofar_ports": 1536,
   "lofar_frequency_Hz": 170000000,
@@ -71,47 +71,47 @@
   "benchmark": [
     {
       "project": "SquarePlate",
-      "seconds": 423.77884,
+      "seconds": 137.4493407,
       "files": 0
     },
     {
       "project": "HBA_CBFM",
-      "seconds": 137.333795,
+      "seconds": 47.8318816,
       "files": 0,
       "min_ohm": 0.2967185337768559,
       "sigma50": 0.9989754445897483
     },
     {
       "project": "CBFMethod",
-      "seconds": 585.903634,
+      "seconds": 147.5645537,
       "files": 0,
       "min_ohm": 97.08059618070119,
       "sigma50": 0.9641554995927237
     },
     {
       "project": "MLCBFM",
-      "seconds": 1244.512755,
+      "seconds": 244.674967,
       "files": 0,
       "min_ohm": 98.71627221343782,
       "sigma50": 0.9636256748101537
     },
     {
       "project": "PerturbedInfArray",
-      "seconds": 429.68663,
+      "seconds": 216.4491093,
       "files": 0,
       "min_ohm": 147.25920899019223,
       "sigma50": 0.9604578673873558
     },
     {
       "project": "HBA48Tiles",
-      "seconds": 4423.887532,
+      "seconds": 2261.665729,
       "files": 0,
       "min_ohm": 60.13356060025975,
       "sigma50": 0.906278705095454
     },
     {
       "project": "TSA112",
-      "seconds": 1077.60914,
+      "seconds": 346.5017815,
       "files": 0,
       "min_ohm": 0.0016547940224544784,
       "sigma50": 0.9999787395007295
@@ -138,5 +138,17 @@
     "Z": 4.743237955122873,
     "I": 1.9471089214388342,
     "P": 0.556108624468042
+  },
+  "benchmark_environment": {
+    "system": "Dell Pro 14 Plus PB14250",
+    "cpu": "Intel Core Ultra 7 255U",
+    "cores": 12,
+    "logical_processors": 14,
+    "installed_ram_GB": 32,
+    "os": "Windows 11 Education x64 build 26300",
+    "matlab": "R2026b Update 1",
+    "compiler": "MinGW-w64",
+    "runs_per_case": 1,
+    "solver_time_s": 3402.1373628
   }
 }

@@ -37,21 +37,25 @@
 </div></section>
 <section id="validation">
 <small>02 &nbsp; / &nbsp; Validation &nbsp; · &nbsp; 26 December 2026</small>
-<h2>Seven fresh solves. <em>Seven passes.</em></h2>
-<p>All six port impedance matrices matched the archive exactly. The largest relative difference came from rounding when adding up the station’s accepted power.</p>
+<h2>Seven simulations. <em>Seven passes.</em></h2>
+<p>All six antenna models passed the port passivity test. Their impedance matrices matched the saved solutions exactly. The plate’s current coefficients and centre cuts also matched.</p>
 <div class="times"><table>
-<caption>Elapsed time (hours, minutes, seconds) and largest relative difference per case</caption>
-<thead><tr><th scope="col">Model</th><th scope="col">Fresh run</th><th scope="col">R2 archive</th><th scope="col">Max. difference</th></tr></thead>
-<tbody><tr data-project="SquarePlate"><th scope="row">Square plate</th><td>00:02:17</td><td>00:07:04</td><td>0</td></tr>
-<tr data-project="HBA_CBFM"><th scope="row">11-site dipole line</th><td>00:00:48</td><td>00:02:17</td><td>0</td></tr>
-<tr data-project="CBFMethod"><th scope="row">Single-level Vivaldi</th><td>00:02:28</td><td>00:09:46</td><td>0</td></tr>
-<tr data-project="MLCBFM"><th scope="row">Two-level Vivaldi</th><td>00:04:05</td><td>00:20:45</td><td>0</td></tr>
-<tr data-project="PerturbedInfArray"><th scope="row">Finite images</th><td>00:03:36</td><td>00:07:10</td><td>0</td></tr>
-<tr data-project="HBA48Tiles"><th scope="row">48-tile station</th><td>00:37:42</td><td>01:13:44</td><td>1.19 × 10⁻¹⁶</td></tr>
-<tr data-project="TSA112"><th scope="row">112-port slot array</th><td>00:05:47</td><td>00:17:58</td><td>0</td></tr></tbody>
-<tfoot><tr><th scope="row">Total</th><td>00:56:42</td><td>02:18:43</td><td>7 / 7 passed</td></tr></tfoot>
+<caption>Computation time per simulation (hours, minutes, seconds)</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Computation time</th></tr></thead>
+<tbody><tr data-project="SquarePlate"><th scope="row">Square plate</th><td>00:02:17</td></tr>
+<tr data-project="HBA_CBFM"><th scope="row">11-site dipole line</th><td>00:00:48</td></tr>
+<tr data-project="CBFMethod"><th scope="row">Single-level Vivaldi</th><td>00:02:28</td></tr>
+<tr data-project="MLCBFM"><th scope="row">Two-level Vivaldi</th><td>00:04:05</td></tr>
+<tr data-project="PerturbedInfArray"><th scope="row">Finite images</th><td>00:03:36</td></tr>
+<tr data-project="HBA48Tiles"><th scope="row">48-tile station</th><td>00:37:42</td></tr>
+<tr data-project="TSA112"><th scope="row">112-port slot array</th><td>00:05:47</td></tr></tbody>
+<tfoot><tr><th scope="row">Total</th><td>00:56:42</td></tr></tfoot>
 </table></div>
-<p class="timingNote">MATLAB R2026b Update 1 · Windows x64 · MinGW-w64. Each series has one observation per case. Totals use unrounded times and exclude comparison checks. System load varied, so these timings cannot establish a speedup.</p>
+<div class="machine"><b>Dell Pro 14 Plus PB14250</b><br>Intel Core Ultra 7 255U (12 cores, 14 logical processors) · 32 GB RAM<br>Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64</div>
+<p class="timingNote">Each case ran once in a new folder with figures disabled and automatic matrix storage. The station started without checkpoints. The total uses unrounded times and excludes compilation and post-run checks. System load was uncontrolled.</p>
+<details class="physics"><summary>How closely do the solutions agree with independent checks?</summary>
+<p>The square plate’s reduced current coefficients differed from direct MoM by 1.82%. For the two-level Vivaldi array, the sampled field differed by 0.00466% from direct MoM. At the slot array, integrated radiation differed from accepted power by 0.00374%.</p>
+<p>The station’s port currents matched exactly. Summing the port powers produced a rounding difference of 3.55 × 10⁻¹⁵ mW. The basis study below shows how sensitive the station is to the number of modes.</p></details>
 <a class="link" href="OpenCBFM-Validation.pdf">Validation summary ↗</a>
 <a class="link" href="../validation/reproduction/timings.csv" download>Timings in seconds ↓</a>
 <a class="link" href="../validation/reproduction/differences.csv" download>Differences by quantity ↓</a>

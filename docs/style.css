@@ -57,6 +57,12 @@ tbody tr:hover{background:#14334b}
     th,td{padding:10px 3px;font-size:12px;line-height:1.35}
     tbody td{white-space:nowrap}
     table{table-layout:fixed}
-    th:first-child{width:31%}
-    th:last-child{width:24%}
+    th:first-child{width:58%}
+    th:last-child{width:42%}
 }
+
+.machine{border-left:3px solid var(--a);padding:4px 16px;color:#c7dce9;margin:22px 0}
+.machine b{color:var(--ink)}
+.physics{margin:18px 0}
+.physics summary{cursor:pointer;color:var(--a);font-weight:600}
+#validation .timingNote{max-width:90ch}

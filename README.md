@@ -2,9 +2,12 @@
 
 **Model large antenna arrays with fewer unknowns.** OpenCBFM is a MATLAB implementation of the characteristic basis function method for perfectly conducting structures. It uses the OpenMoM electric field integral equation kernel, native block assembly and single- or multilevel reduction.
 
-**Private review · R2 baseline** · [Get started](START_HERE.md) · [Solver manual](MANUAL.md) · [23-page electromagnetic guide](docs/OpenCBFM-EM-Guide.pdf) · [Validation](VALIDATION.md)
+**Private review** · [Get started](START_HERE.md) · [Solver manual](MANUAL.md) · [23-page electromagnetic guide](docs/OpenCBFM-EM-Guide.pdf) · [Validation](VALIDATION.md)
 
-**All seven fresh simulations passed in 56 min 42 s of solver time.** All six port impedance matrices matched exactly. The largest relative difference was 1.19 × 10⁻¹⁶ in the station’s summed accepted power.
+**All seven simulations passed in 56 min 42 s of solver time.** All six port impedance matrices matched exactly. The largest relative difference was 1.19 × 10⁻¹⁶ in the station’s summed accepted power.
+
+Dell Pro 14 Plus PB14250 · Intel Core Ultra 7 255U (12 cores, 14 logical processors) · 32 GB RAM<br>
+Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64
 
 [Validation summary (PDF)](docs/OpenCBFM-Validation.pdf) · [Full comparison](validation/reproduction/README.md) · [Timings (CSV)](validation/reproduction/timings.csv)
 

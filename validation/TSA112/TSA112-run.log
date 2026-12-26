@@ -1,4 +1,4 @@
-Start benchmark TSA112 26-Dec-2026 01:23:57
+BEGIN TSA112 26-Dec-2026 13:40:28
 Mesh: 53536 triangles, 78341 RWGs. 42 crosses, 13 T junctions. 18 supports, 2583 reciprocal blocks.
 
 
@@ -182,15 +182,7 @@ Reduced interactions 2583/2583
 Computing the full set of excitation vectors...
 Computing the reduced set of excitation vectors...
 Solving the reduced matrix equation (5072 unknowns)...
-Elapsed time for building and solving system at f=1 GHz is 17 minutes and 55 seconds
+Elapsed time for building and solving system at f=1 GHz is 5 minutes and 45 seconds
 Modes 5072, covered RWGs 78341, reciprocity 2.033e-07, largest singular value 0.999979
 Port residual 7.97e-14, S(29,29) -5.998 dB, outgoing fraction 0.508781
-TSA112 trial 1 of 1, 1077.609 s
-Median 1077.609 s, range 1077.609 to 1077.609 s
-END BENCHMARK TSA112 1077.609140 seconds 0 matrix files 26-Dec-2026 01:41:55
-112 ports, minimum eigenvalue 0.001654794 ohm, 0 negative modes
-Minimum power for 1 mA current norm 0.00082739701 uW, max singular value of S at 50 ohm 0.99997874
-Net gap power 0.0049121926 W, radiated 0.0049123763 and 0.0049123763 W
-Relative power imbalance 3.738e-05
-TSA112 deviation Z 2.1357e-12 J 1.1899e-11 reflection -5.9975 dB
-CHECKS PASSED TSA112 26-Dec-2026 01:42:51
+SOLVED TSA112 346.502 s
