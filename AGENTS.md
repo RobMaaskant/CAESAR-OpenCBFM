@@ -1,5 +1,9 @@
 # Working with CAESAR OpenCBFM
 
+## Start a new project
+
+Read docs/API.md and prompts/README.md. Check the request against the metal-only PEC EFIE scope before coding. Explain incompatible material or feed assumptions and obtain agreement before simplifying physics. Create my_projects/<name>/ with a parameterized driver and a short run guide. Use examples/ as worked demonstrations. Preserve Projects/ as templates. Distinguish voltage-drive currents from impedance columns. Validate geometry and ports before solving. Compare with direct MoM for small translated layouts and report convergence limitations. Deliver source, numerical data, figures and a PDF with the request, setup, checks, actual software and model versions if available, and unresolved limitations. Mark unexecuted steps explicitly.
+
 Read START_HERE.md, MANUAL.md and VALIDATION.md. Work locally and respect the user's sharing instructions. Avoid uploading code, arrays or reports to other services.
 
 ## Trace the numerical path

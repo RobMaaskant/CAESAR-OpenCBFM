@@ -76,8 +76,6 @@ tbody tr:hover{background:#14334b}
 .tools span{margin-right:auto;color:#abc8dc;font-size:14px}
 .tools button{min-width:34px}
 .caption{margin:12px 0;color:#ccdeef;font-size:15px}
-#portMap summary{cursor:pointer;color:var(--a);border-top:1px solid var(--line);padding:12px 0 0}
-#portMap .top{margin-top:12px}
 .expect{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center;margin-top:45px;padding:30px;background:#102338;border-radius:12px}
 .expect img{width:100%}
 #validation h3{margin-top:38px}
@@ -100,3 +98,12 @@ tbody tr:hover{background:#14334b}
 .three canvas[tabindex]{cursor:crosshair;margin:0}
 @media(min-width:901px){.hero{padding:30px 0}.hero .three canvas[tabindex]{max-width:510px;margin:auto}}
 @media(max-width:500px){.layers button,.viewButtons button{font-size:12px;padding:6px}.ticks,.probe{font-size:12px}}
+
+.hero li{margin:6px 0;color:#d0dfed}
+.hero li::marker,strong{color:var(--a)}
+.hero ul{padding-left:20px;margin:18px 0 25px}
+#designs{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+#credit{display:block;margin-bottom:12px}
+#start blockquote,#brief{font-size:17px;line-height:1.55}
+.experiment>*{min-width:0}
+@media(max-width:850px){.hero,.experiment{grid-template-columns:1fr;gap:30px}}

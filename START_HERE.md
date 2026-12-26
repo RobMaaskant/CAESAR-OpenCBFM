@@ -1,10 +1,23 @@
 # Your first array in MATLAB
 
+## Build an array from a prompt
+
+**Metal only.** The electric field integral equation (EFIE) models perfect electric conductors (PEC) in free space. Some templates include a finite metal screen or an infinite PEC ground plane. Dielectric substrates, layered media, lossy materials and volumetric models are outside this solver's scope.
+
+1. Give the ZIP to a coding agent with file access, or extract it and open the folder in the agent. The archive contains the context and examples. Bring your own agent.
+2. Paste this prompt and change the layout or design question.
+
+> Extract the CAESAR OpenCBFM ZIP and read AGENTS.md, START_HERE.md and docs/API.md. Build a new project in my_projects/L_array using five aligned crossed dipoles in an L, three per arm sharing a corner, at 0.90 m pitch and 150 MHz above infinite PEC. Make pitch editable. Compare corner and tip coupling for both polarizations. Check the full impedance matrix against direct MoM. Deliver runnable MATLAB, data, plots and a PDF with geometry, setup, versions, checks and limitations. Preserve the templates and identify anything you could not run.
+
+3. Review the geometry and port order before interpreting results. A local MATLAB installation and compiled kernels are needed to solve. Without them the agent can prepare code and inspect saved results. See [the interface](docs/API.md), [more prompts](prompts/README.md) and [the interactive projects](docs/index.html).
+
+## MATLAB walkthrough
+
 **Goal** — solve seven crossed dipoles at 150 MHz, inspect a 14 × 14 complex impedance matrix and compare it with direct MoM. Then extend the line to eleven sites. The time listed for the 11-site benchmark excludes the separate seven-site example.
 
 ## 1. Explore before compiling
 
-Extract the entire ZIP into a writable local folder. Open **docs/index.html** directly in a browser. Choose *Radio telescope → 3D currents → One element* to see both polarizations. Choose *Vivaldi tiles → Seven tiles* to see the repeated structure. Drag to rotate, use + and − to zoom, or focus the canvas and use the arrow keys. Choose **Surface current** to inspect the solved current density on the conductors. Point or tap on a triangle to read A/m and dB relative to the model peak. Change the range to 120 dB to reveal weaker induced currents on distant screens. **Geometry** removes the current colours. **Port levels** shows the larger of the two feed-current magnitudes at each station site.
+Extract the entire ZIP into a writable local folder. Open **docs/index.html** directly in a browser. Choose *Radio telescope → 3D currents → One element* to see both polarizations. Choose *Vivaldi tiles → Seven tiles* to see the repeated structure. Drag to rotate, use + and − to zoom, or focus the canvas and use the arrow keys. Choose **Surface current** to inspect the solved current density on the conductors. Point or tap on a triangle to read A/m and dB relative to the model peak. Change the range to 120 dB to reveal weaker induced currents on distant screens. **Geometry** removes the current colours.
 
 With MATLAB alone, set Current Folder to the directory containing [first_array.m](first_array.m) and [CompileAll.m](CompileAll.m). Run `check_release` to check the saved data. For an angular comparison without a new solve, run
 
@@ -73,10 +86,11 @@ Use a separate working copy for a modified project. Leave the supplied reference
 | [run_cbfm.m](run_cbfm.m) | Chooses the correct project directory, sets native paths and creates an isolated output folder. Its line-array input accepts 7 or 11 sites. |
 | [Projects/HBA_CBFM/EM_Main.m](Projects/HBA_CBFM/EM_Main.m) | Defines geometry, frequency, basis, drives and requested observables. Edit this file in the working copy for the exercise below. |
 
-**Exercise — change the pitch from 0.80 m to 0.85 m.** In your working copy, change only `Distance = 0.8;` to `Distance = 0.85;` in the HBA project. Start in the working copy’s root and use the general runner to avoid comparing the new geometry against an unrelated reference.
+**Exercise — change the pitch from 0.80 m to 0.85 m.** Keep the template intact. Supply the coordinates directly, with the centre site first.
 
 ```matlab
-folder85 = run_cbfm('HBA_CBFM', false, 7);
+x = 0.85 * [0 -1 -2 -3 1 2 3].';
+[Z85, folder85] = design_array([x zeros(7, 1)], [], false);
 a = load(fullfile(folder85, 'EM_Output', 'EngineDataFreqNo1.mat'), 'Zant');
 check_port_passivity(a.Zant)
 plot(1:14, abs(a.Zant(:,1)), 'o-')
@@ -86,7 +100,7 @@ ylabel('|Z(n, 1)| (ohm)')
 
 For the 0.85 m test, the solver returned **95.5587 + j144.7006 Ω** at port 1. The nearest co-polarized feed is port 3. Its mutual impedance magnitude |Z₃₁| went from **66.2051 Ω to 51.7199 Ω** at 150 MHz. Use `abs(a.Zant(3,1))` to check this number.
 
-Compare the two first columns to study the effect of spacing. That change is a design effect. To measure reduction error at the new spacing, generate a matching direct solution using the same mesh, excitation and port order. Restore the original inputs before using the starter comparison again.
+Compare the two first columns to study the effect of spacing. That change is a design effect. To measure reduction error at the new spacing, run `comparison = compare_planar(folder85);` with the same mesh, excitation and port order.
 
 ### Walk through EM_Main.m in order
 
@@ -105,7 +119,3 @@ For Vivaldi tiles, start with [CBFMethod.m](Projects/EMBRACE/CBFMethod.m). Inspe
 - **Missing worker, MEX or compiler.** Check the MinGW-w64 add-on, rerun `mex -setup C++` and `CompileAll`. See guide page 20.
 - **Unexpected impedance.** Confirm 150 MHz, seven sites, 0.8 m pitch, the original mesh and both polarizations. Check port order and distinguish magnitudes from complex differences.
 - **Long solve.** Start with one named case. Calling verify_cbfm or export_cbfm_figures without arguments launches all seven. See [timings](validation/reproduction/timings.csv) and [memory settings](MANUAL.md).
-
-## Try a coding agent
-
-> Read AGENTS.md and START_HERE.md. Use the original seven-site array and a separate 0.85 m pitch variant. Show both geometries and compare coupling to the nearest neighbours for both polarizations. Use the supplied direct reference only for the original configuration. Report units, port order and solver settings. Deliver the MATLAB driver, plots and a short PDF that distinguishes changes in the design from numerical error.

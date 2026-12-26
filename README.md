@@ -6,11 +6,33 @@ Compute mutual coupling, surface currents and radiation patterns for finite arra
 
 **[Start here](START_HERE.md) · [Solver manual](MANUAL.md) · [Illustrated guide](docs/OpenCBFM-EM-Guide.pdf) · [Accuracy and runtime](docs/OpenCBFM-Validation.pdf)**
 
+## Build an array from a prompt
+
+**Metal only.** The electric field integral equation (EFIE) models perfect electric conductors (PEC) in free space. Some templates include a finite metal screen or an infinite PEC ground plane. Dielectric substrates, layered media, lossy materials and volumetric models are outside this solver's scope.
+
+1. Give the ZIP to a coding agent with file access, or extract it and open the folder in the agent. The archive contains the context and examples. Bring your own agent.
+2. Paste this prompt and change the layout or design question.
+
+> Extract the CAESAR OpenCBFM ZIP and read AGENTS.md, START_HERE.md and docs/API.md. Build a new project in my_projects/L_array using five aligned crossed dipoles in an L, three per arm sharing a corner, at 0.90 m pitch and 150 MHz above infinite PEC. Make pitch editable. Compare corner and tip coupling for both polarizations. Check the full impedance matrix against direct MoM. Deliver runnable MATLAB, data, plots and a PDF with geometry, setup, versions, checks and limitations. Preserve the templates and identify anything you could not run.
+
+3. Review the geometry and port order before interpreting results. A local MATLAB installation and compiled kernels are needed to solve. Without them the agent can prepare code and inspect saved results. See [the interface](docs/API.md), [more prompts](prompts/README.md) and [the interactive projects](docs/index.html).
+
+### Two worked designs
+
+| Layout | First-polarization coupling | Relative impedance error against direct MoM |
+|---|---|---|
+| [3 × 3 grid](docs/grid.pdf) · [run](examples/grid/run_grid.m) | Nearest neighbours along x and y, 41.81 and 35.23 Ω | 0.00146% |
+| [Six-site ring](docs/ring.pdf) · [run](examples/ring/run_ring.m) | Next and opposite sites, 27.17 and 2.75 Ω | 0.000105% |
+
+Both use 150 MHz, aligned crossed dipoles and an infinite PEC ground plane. The error is the Frobenius norm of the matrix difference divided by the direct MoM norm on the same mesh. This checks reduction only.
+
+Credits: ASTRON, LOFAR (station) · Credits: ASTRON, EMBRACE (tiles and slots)
+
 | One tile • 16 crossed dipoles | Full station • 768 dual-polarized sites |
 |---|---|
 | ![Surface current magnitude on the driven tile and its continuous screen](docs/station-tile.png) | ![Surface current magnitude on the 48 finite screens and crossed dipoles](docs/station-levels.png) |
 
-**Explore without MATLAB.** Download and extract the ZIP, then open **docs/index.html** in a browser. Rotate the model and switch between the full station, one tile and one element. **Surface current** shows the computed current magnitude on the metal. Point or tap to read A/m. **Port levels** shows feed magnitudes per site. See [the display conventions](MANUAL.md#surface-currents-in-3d). The experiment tabs also include current distributions, impedance plots and radiation patterns.
+**Explore without MATLAB.** Download and extract the ZIP, then open **docs/index.html** in a browser. Rotate the model and switch between the full station, one tile and one element. **Surface current** shows the computed current magnitude on the metal. Point or tap to read A/m. See [the display conventions](MANUAL.md#surface-currents-in-3d). The template tabs also include current distributions, impedance plots and radiation patterns.
 
 ## Run your first simulation
 

@@ -8,40 +8,54 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="station.js"></script>
 <script defer src="meshes.js"></script>
+<script defer src="designs.js"></script>
 <script defer src="geometry.js"></script>
 <script defer src="app.js"></script>
+<script defer src="projects.js"></script>
 </head>
 <body>
-<header><a class="brand" href="#">CAESAR <b>OpenCBFM</b></a><nav><a href="#lab">Experiments</a><a href="#validation">Validation</a><a href="#start">Get started</a><a href="OpenCBFM-EM-Guide.pdf">Guide ↗</a></nav></header>
+<header><a class="brand" href="#">CAESAR <b>OpenCBFM</b></a><nav><a href="#projects">Projects</a><a href="#lab">Templates</a><a href="#validation">Validation</a><a href="#start">Get started</a><a href="OpenCBFM-EM-Guide.pdf">Guide ↗</a></nav></header>
 <main>
 <section class="hero">
-<div><small>Characteristic basis function method &nbsp; / &nbsp; MATLAB</small>
-<h1>Large-scale<br><em>antenna arrays.</em></h1>
-<p>Calculate mutual coupling, surface currents and radiation patterns for finite arrays of conducting antennas. Start with seven crossed dipoles and compare with direct MoM, or explore a radio telescope with 768 dual-polarized elements.</p>
-<a class="cta" href="#start">Run your first array ↓</a> <a class="link" href="#lab">Explore the models ↓</a>
-<a class="pass" href="#validation">How accurate is the reduction? ↓</a></div>
-<figure><small>Radio telescope &nbsp; / &nbsp; 170 MHz</small>
+<div><h1>Large-scale<br><em>antenna arrays.</em></h1>
+<p>Build a custom array from a prompt. Explore surface currents, mutual coupling and radiation patterns in MATLAB.</p>
+<p><strong>Metal only.</strong> The electric field integral equation (EFIE) models perfect conductors in free space, including PEC ground planes. Dielectrics and layered substrates are outside its scope.</p>
+<ul>
+<li>Characteristic Basis Function Method (CBFM)</li>
+<li>Adaptive Cross Approximation (ACA) algorithm</li>
+<li>Fast block Toeplitz matrix construction for regular arrays</li>
+<li>Fast meshing through translation symmetry</li>
+<li>Metal interconnects between adjacent subdomains in the Domain Decomposition Method (DDM)</li>
+</ul>
+<a class="cta" href="#start">Create your own array ↓</a> <a class="link" href="#lab">Browse templates ↓</a></div>
+<figure><small>Radio telescope &nbsp; / &nbsp; 768 crossed dipoles · 170 MHz</small>
 <div class="three" id="station"></div>
-<details id="portMap"><summary>Inspect all 1,536 port currents</summary><div class="top"><small>Port currents &nbsp; / &nbsp; 170 MHz</small><button id="view">Top view</button></div>
-<svg id="map" viewBox="-330 -222 660 444" role="img" aria-label="Magnitude of the larger port current at each antenna, with the driven tile near the centre"></svg>
-<div class="legend"><span>−80</span><i></i><span>0 dB</span></div>
-<figcaption>Peak of each feed pair relative to the station peak. Select an element to inspect both currents.</figcaption>
-<div class="read"><input type="range" min="1" max="768" value="1" id="pick" aria-label="Element number"><output id="details" for="pick"></output></div></details></figure>
+<figcaption>Credits: ASTRON, LOFAR</figcaption></figure>
 </section>
-<section id="lab">
-<small>01 &nbsp; / &nbsp; Research prompts</small>
-<h2>What would you like to test?</h2>
-<p>Explore surface currents in 3D, inspect the computed plots, then copy a research prompt into a coding agent with the repository open. The plots show the supplied example. The prompt asks for a new investigation.</p>
-<div id="choices"></div>
-<div class="experiment">
-<div><small id="case"></small><h3 id="title"></h3><blockquote id="prompt"></blockquote>
-<button id="copy">Copy prompt</button><small id="info" role="status"></small>
-<hr><a class="pass" id="caseTime" href="#validation"></a><small>Reference result</small><p id="result"></p>
-<code id="command"></code><a class="link" id="guide">Read the analysis ↗</a></div>
-<div><div id="plots"></div><div class="three" id="model"></div><a id="zoom" target="_blank" rel="noopener"><img id="plot" alt=""></a><p class="note">Select the figure for full resolution.</p></div>
-</div></section>
+<section id="start">
+<small>01 &nbsp; / &nbsp; Your first project</small>
+<h2>Give your coding agent the ZIP.</h2>
+<div class="experiment"><div>
+<h3>1. Open the archive</h3>
+<p><a class="link" href="https://github.com/RobMaaskant/CAESAR-OpenCBFM/archive/refs/heads/main.zip">Download the ZIP ↓</a> Attach it to your coding agent or open the extracted folder in Codex.</p>
+<h3>2. Describe your array</h3>
+<p>Copy the prompt and edit the dimensions or the question. The builder translates identical crossed dipoles. A new radiator needs its own geometry, feeds and checks.</p>
+<h3>3. Inspect the result</h3>
+<p>Run locally with MATLAB and the compiled kernels. Check the port order, geometry and direct comparison in the report. You can explore the saved results here without MATLAB.</p>
+<a class="link" href="../START_HERE.md">Build instructions ↗</a><a class="link" href="API.md">MATLAB interface ↗</a>
+</div><div><small>Try an L-shaped array</small><blockquote id="starter">Extract the CAESAR OpenCBFM ZIP and read AGENTS.md, START_HERE.md and docs/API.md. Build a new project in my_projects/L_array using five aligned crossed dipoles in an L, three per arm sharing a corner, at 0.90 m pitch and 150 MHz above infinite PEC. Make pitch editable. Compare corner and tip coupling for both polarizations. Check the full impedance matrix against direct MoM. Deliver runnable MATLAB, data, plots and a PDF with geometry, setup, versions, checks and limitations. Preserve the templates and identify anything you could not run.</blockquote>
+<button id="copyStart">Copy starter prompt</button><small id="startStatus" role="status"></small>
+<a class="link" href="../prompts/README.md">More design briefs ↗</a></div></div></section>
+<section id="projects"><small>02 &nbsp; / &nbsp; AI-assisted projects</small>
+<h2>From a line to a grid or a ring</h2>
+<p>Two new layouts built from the same dipole template. Each comparison uses direct MoM on the same mesh at 150 MHz above an infinite PEC plane. It measures the effect of basis reduction. Mesh and feed accuracy need separate checks.</p>
+<div id="designs"></div><div class="experiment"><div>
+<h3 id="question"></h3><blockquote id="brief"></blockquote><button id="copyBrief">Copy project prompt</button><small id="briefStatus" role="status"></small>
+<p id="finding"></p><code id="call"></code>
+<a class="link" id="report">PDF report ↗</a><a class="link" id="driver">MATLAB driver ↗</a><a class="link" id="mat">Matrices ↓</a>
+</div><div><div class="three" id="design"></div><figcaption>Credits: ASTRON, LOFAR · Crossed-dipole geometry</figcaption></div></div></section>
 <section id="validation">
-<small>02 &nbsp; / &nbsp; Validation &nbsp; · &nbsp; 26 December 2026</small>
+<small>03 &nbsp; / &nbsp; Validation &nbsp; · &nbsp; 26 December 2026</small>
 <h2>How close is the reduced solution to direct MoM?</h2>
 <p>For seven Vivaldi tiles, compare the same 21 port excitations on the same mesh. The 105-mode model predicts impedance more accurately than the sampled electric field. Enriching the first basis to 875 modes and then reducing it to 532 retains most of the field accuracy.</p>
 <div class="times"><table class="accuracy"><caption>Relative norm of the complex difference from direct MoM at 1 GHz</caption>
@@ -49,10 +63,6 @@
 <tbody><tr><th>Single level · 105 modes</th><td>0.456%</td><td>4.20%</td></tr>
 <tr><th>Enriched · 875 modes</th><td>0.000434%</td><td>0.00465%</td></tr>
 <tr><th>Two levels · 532 modes</th><td>0.000435%</td><td>0.00466%</td></tr></tbody></table></div>
-<div class="expect"><div><h3>Where does the field error peak?</h3>
-<p>At 75° from broadside, the single-level field error exceeds 10%. The two-level error stays below 0.02% at every sampled angle. A single average can hide this angular dependence.</p>
-<p>Run <b>check_vivaldi</b> from the validation folder to regenerate this plot.</p></div>
-<a href="field-error.png" target="_blank" rel="noopener"><img src="field-error.png" alt="Angular field error against direct MoM for 105 and 532 Vivaldi modes on a logarithmic scale"></a></div>
 <p>The 875-mode result is an independent projection. The field comparison covers 19 polar angles, 72 azimuths and all 21 excitations. These errors measure basis reduction on the chosen mesh. They do not measure error against a physical antenna.</p>
 <a class="link" href="OpenCBFM-EM-Guide.pdf#page=12">See the angular error plot ↗</a>
 <a class="link" href="../validation/EMBRACE-comparison.csv">Download the comparison ↓</a>
@@ -78,29 +88,23 @@
 <a class="link" href="../validation/reproduction/timings.csv" download>Timings in seconds ↓</a>
 <a class="link" href="../validation/reproduction/differences.csv" download>Solver regression data ↓</a>
 </section>
-<section id="start"><small>03 &nbsp; / &nbsp; First simulation</small>
-<h2>From seven crossed dipoles to a 14-port matrix</h2>
-<p>Two orthogonal feeds per site give 14 ports. The first example compares your solution at 150 MHz with a supplied direct method of moments (MoM) solution on the same mesh.</p>
-<div class="steps"><article><b>1 &nbsp; Open the project</b><p>Extract the whole ZIP to a writable folder. In MATLAB, set the current folder to the directory containing <strong>first_array.m</strong>. Leave the subfolders off the MATLAB path.</p><a class="link" href="https://github.com/RobMaaskant/CAESAR-OpenCBFM/archive/refs/heads/main.zip">Download ZIP ↗</a></article>
-<article><b>2 &nbsp; Build once</b><p>Use 64-bit Windows and the MATLAB Support for MinGW-w64 C/C++ Compiler add-on. Select MinGW when prompted. The tested version is MATLAB R2026b Update 1.</p><code>mex -setup C++
-CompileAll</code></article>
-<article><b>3 &nbsp; Run and inspect</b><p>Run the starter function. The plot overlays the magnitude of the first impedance column with direct MoM. The output folder contains the full complex matrix.</p><code>[Z, folder] = first_array(7);
-Z(1,1)</code></article></div>
-<div class="expect"><div><h3>What should I see?</h3>
-<p>Look for a 14 × 14 matrix and a first self-impedance near <b>105.19 + j149.84 Ω</b>. The relative matrix difference is about 0.0176%. Compare the two curves before changing the model.</p>
-<p>Next, run <strong>first_array(11)</strong>. You should get 22 ports. The seven-site reference applies only to the smaller array.</p>
-<a class="link" href="OpenCBFM-EM-Guide.pdf#page=9">Read the dipole analysis ↗</a></div>
-<a href="first-array.png" target="_blank" rel="noopener"><img src="first-array.png" alt="MATLAB comparison of 14 port impedances from CBFM and direct MoM"></a></div>
-<details class="physics"><summary>Where do I change the geometry, frequency or excitation?</summary>
-<p>Open <b>Projects/HBA_CBFM/EM_Main.m</b>. The parameter <b>Distance</b> sets the 0.8 m pitch, <b>Const.Freq</b> sets frequency in Hz, and <b>CBFM.ExcitationField.Vin</b> specifies port drives. Work in a copy. Once you change the physics, use <b>run_cbfm('HBA_CBFM', true, 7)</b> and build a matching reference before interpreting errors.</p>
-<p><b>Try a 5 cm increase.</b> Change Distance to 0.85 m in the copy and repeat the seven-site solution. The magnitude of mutual impedance between ports 1 and 3 fell from 66.21 Ω to 51.72 Ω in this test. The changed design needs its own reference.</p>
-<p>Read START_HERE.md in the ZIP for a parameter walkthrough, output paths, expected results and troubleshooting. Run <b>check_release</b> to inspect the saved comparisons without compiling.</p></details>
-</section>
-<section><small>04 &nbsp; / &nbsp; Under the hood</small><h2>How the reduction works</h2>
+<section id="lab">
+<small>04 &nbsp; / &nbsp; Reference templates</small>
+<h2>Explore the seven templates</h2>
+<p>Explore surface currents in 3D, inspect the computed plots, then copy a research prompt into a coding agent with the repository open. The plots show the supplied example. The prompt asks for a new investigation.</p>
+<div id="choices"></div>
+<div class="experiment">
+<div><small id="case"></small><h3 id="title"></h3><blockquote id="prompt"></blockquote>
+<button id="copy">Copy prompt</button><small id="info" role="status"></small>
+<hr><a class="pass" id="caseTime" href="#validation"></a><small>Reference result</small><p id="result"></p>
+<code id="command"></code><a class="link" id="guide">Read the analysis ↗</a></div>
+<div><small id="credit"></small><div id="plots"></div><div class="three" id="model"></div><a id="zoom" target="_blank" rel="noopener"><img id="plot" alt=""></a><p class="note">Select the figure for full resolution.</p></div>
+</div></section>
+<section><small>05 &nbsp; / &nbsp; Under the hood</small><h2>How the reduction works</h2>
 <p>OpenCBFM groups the mesh into blocks. It solves local excitation problems, retains independent current patterns and projects the electric field integral equation onto those patterns. The reduced system couples the blocks. Expanding its solution gives currents on the original mesh.</p>
 <p>The radio telescope uses 10,752 real modes to represent 683,904 current coefficients. Increasing the basis from 15,744 to 19,200 modes still changes the impedance matrix by 2.05%. Inspect the five basis sizes before choosing a tolerance.</p>
 <a class="link" href="../validation/LOFAR-convergence.csv">Five basis sizes ↓</a>
-<a class="link" href="../validation/LOFAR-port-currents.csv">Port currents ↓</a>
+
 <a class="link" href="../validation/EMBRACE-comparison.csv">Full MoM comparisons ↓</a>
 </section></main>
 <footer>CAESAR OpenCBFM &nbsp; · &nbsp; LOFAR and EMBRACE examples build on doctoral research at ASTRON, the Netherlands Institute for Radio Astronomy.</footer>

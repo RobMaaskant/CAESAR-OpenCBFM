@@ -1,49 +1,5 @@
 'use strict';
 const byId = id => document.getElementById(id);
-const peak = Math.max(...elements.map(e => Math.max(e[2], e[3])));
-const palette = ['343586', '1579db', '10e4d7', 'ffed73', 'fa523b'];
-function colour(value) {
-    const level = Math.min(4, Math.max(0, 4 + Math.log10(value / peak)));
-    const lo = Math.min(3, Math.floor(level));
-    const rgb = [0, 2, 4].map(i => {
-        const channel = n => parseInt(palette[n].slice(i, i + 2), 16);
-        return Math.round(channel(lo) + (level - lo) * (channel(lo + 1) - channel(lo)));
-    });
-    return 'rgb(' + rgb.join(',') + ')';
-}
-let flat = false;
-function inspect(index) {
-    byId('pick').value = index + 1;
-    const pair = elements[index].slice(2).map(i => i.toPrecision(3));
-    byId('details').textContent = 'Element ' + (index + 1) + '  ·  ' + pair.join(' / ') + ' mA';
-    document.querySelector('#map .selected')?.classList.remove('selected');
-    byId('map').children[index].classList.add('selected');
-}
-function draw() {
-    const map = byId('map');
-    map.replaceChildren();
-    function point(x, y) {
-        return flat ? [10 * x, -10 * y] : [10 * (x - y), -6.4 * (x + y)];
-    }
-    elements.forEach(([x, y, a, b], index) => {
-        const node = document.createElementNS(map.namespaceURI, 'path');
-        const t = 0.585;
-        node.setAttribute('d', 'M' + [point(x-t,y-t), point(x+t,y-t),
-            point(x+t,y+t), point(x-t,y+t)].join('L') + 'Z');
-        node.setAttribute('fill', colour(Math.max(a, b)));
-        node.onclick = () => inspect(index);
-        map.append(node);
-    });
-    inspect(Number(byId('pick').value) - 1);
-}
-byId('view').onclick = () => {
-    flat = !flat;
-    byId('view').textContent = flat ? 'Oblique view' : 'Top view';
-    draw();
-};
-byId('pick').oninput = event => inspect(Number(event.target.value) - 1);
-draw();
-
 geometryView(byId('station'), 'HBA48Tiles');
 
 const cases = [
@@ -95,6 +51,8 @@ function chooser(id, names, select) {
 chooser('choices', cases.map(c => c[1]), i => {
     const [key, name, title, page, prompt, result, plots] = cases[i];
     byId('case').textContent = key;
+    byId('credit').textContent = key === 'SquarePlate' ? '' :
+        'Credits: ASTRON, ' + (key.startsWith('HBA') ? 'LOFAR' : 'EMBRACE');
     const run = document.querySelector('[data-project="' + key + '"]');
     byId('caseTime').textContent = 'Run time  ·  ' + run.cells[1].textContent + '  ·  See timings ↓';
     byId('title').textContent = title;
@@ -105,9 +63,10 @@ chooser('choices', cases.map(c => c[1]), i => {
     byId('guide').href = 'OpenCBFM-EM-Guide.pdf#page=' + page;
     chooser('plots', ['3D currents', ...plots.map(p => labels[p])], index => {
         const model = byId('model');
+        model.stopView?.();
         model.hidden = index !== 0;
         byId('zoom').hidden = index === 0;
-        document.querySelector('.note').hidden = index === 0;
+        document.querySelector('#lab .note').hidden = index === 0;
         if (index === 0) {
             geometryView(model, key);
             return;

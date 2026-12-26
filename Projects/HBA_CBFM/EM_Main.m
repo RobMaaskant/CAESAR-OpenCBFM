@@ -82,13 +82,20 @@ function EM_Main(plots, elementCount)
 
     % Use characteristic basis functions when true and full MoM when false.
     Const.CBFMethod = true;
-    Distance = 0.8;
-    half = (elementCount - 1) / 2;
-    sites = [0, -(1:half), 1:half].';
+    if isscalar(elementCount)
+        Distance = 0.8;
+        half = (elementCount - 1) / 2;
+        sites = [0, -(1:half), 1:half].';
+        positions = [Distance * sites, zeros(elementCount, 2)];
+    else
+        % One row per site, with both polarizations in the same orientation.
+        positions = [elementCount, zeros(size(elementCount, 1), 1)];
+        elementCount = size(positions, 1);
+    end
     % Define the local metal surfaces for a single representative block.
     CBFM.Block(1).Polygons = Read3DT(fullfile(fileparts(mfilename('fullpath')), 'HBA_DualPolElement.3dt'));
     % Translate that block to every listed [x y z] position in metres.
-    CBFM.Block(1).BlockArrayPositions = [Distance * sites, zeros(elementCount, 2)];
+    CBFM.Block(1).BlockArrayPositions = positions;
     % Set the edge node spacing of the block polygons in metres.
     CBFM.Block(1).ResolutionBoundaryNodes = 0.0423;
     % Set the interior mesh spacing on the block in metres.

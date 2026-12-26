@@ -31,7 +31,7 @@ Each case ran once in a new folder with figures disabled and automatic matrix st
 
 The results establish repeatability on this machine. Mesh convergence and experimental accuracy are separate questions. The station has no direct full-MoM reference.
 
-The manifest covers 42 reference assets, including the current benchmark metadata. See [hashes](reference.sha256), [per-quantity differences](differences.csv) and [timings in seconds](timings.csv).
+The manifest covers 40 reference assets, including the current benchmark metadata. See [hashes](reference.sha256), [per-quantity differences](differences.csv) and [timings in seconds](timings.csv).
 
 For CBFMethod, the field comparison used the archived 105-mode prediction. Only the relative norm was recorded for that field, so its absolute difference cell is blank. The 48-tile station matched in Z and current. Summing the archived port powers introduced a 3.55 × 10⁻¹⁵ mW rounding difference.
 

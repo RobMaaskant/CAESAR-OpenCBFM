@@ -9,6 +9,17 @@ function check_release(fresh)
     oldPath = path;
     cleanup = onCleanup(@() restore(original, oldPath));
     cd(root);
+    % Check the worked designs without compiling the native kernels.
+    for design = {'grid', 'ring'}
+        data = load(fullfile(root, 'examples', design{1}, 'data.mat'));
+        expected = 6 + 3 * strcmp(design{1}, 'grid');
+        assert(isequal(size(data.xy), [expected, 2]));
+        assert(isequal(size(data.Z), [2 2] * expected));
+        assert(isequal(size(data.Zfull), size(data.Z)));
+        difference = norm(data.Z - data.Zfull, 'fro') / norm(data.Zfull, 'fro');
+        assert(difference < 2e-5);
+        fprintf('%s relative impedance difference %.6g %%\n', design{1}, 100 * difference);
+    end
     test_cbfm;
     cd(fullfile(root, 'validation'));
     check_validation;

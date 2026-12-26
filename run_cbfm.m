@@ -4,6 +4,7 @@ function folder = run_cbfm(name, plots, elementCount, resume)
     %   run_cbfm('SquarePlate', true) displays the two current solutions.
     %   run_cbfm('HBA_CBFM', true) runs the dual-polarized line array.
     %   run_cbfm('HBA_CBFM', false, 7) solves the central seven sites.
+    %   Pass an N-by-2 matrix in metres instead of a site count for a planar layout.
     %   EMBRACE cases are CBFMethod, MLCBFM, PerturbedInfArray and TSA112.
     %   run_cbfm('HBA48Tiles', false) models the station with a finite screen.
     %   run_cbfm('TSA112') displays the current and gap-port maps by default.
@@ -26,8 +27,18 @@ function folder = run_cbfm(name, plots, elementCount, resume)
     assert(~isempty(index), 'Choose one of these projects: %s', strjoin(labels, ', '));
     if ~isempty(elementCount)
         assert(index == 2, 'The element count applies only to HBA_CBFM.');
-        validateattributes(elementCount, {'numeric'}, {'scalar', 'real', 'finite'});
-        assert(ismember(elementCount, [7 11]), 'Choose 7 or 11 HBA elements.');
+        if isscalar(elementCount)
+            validateattributes(elementCount, {'numeric'}, {'real', 'finite'});
+            assert(ismember(elementCount, [7 11]), 'Choose 7 or 11 HBA elements.');
+        else
+            validateattributes(elementCount, {'double'}, {'real', 'finite', '2d', 'ncols', 2});
+            assert(size(elementCount, 1) >= 2, 'Provide at least two [x y] rows in metres.');
+            % Each aligned crossed dipole spans 0.732 m along both axes.
+            for k = 2:size(elementCount, 1)
+                gap = abs(elementCount(1:k - 1, :) - elementCount(k, :));
+                assert(all(max(gap, [], 2) > 0.732), 'Allow clearance between the element bounding boxes.');
+            end
+        end
     end
 
     root = fileparts(mfilename('fullpath'));

@@ -41,15 +41,8 @@ definite. Its minimum eigenvalue is 60.133561 ohms. The result is a
 single-frequency passivity check. No full station MoM reference is available.
 
 Run check_lofar to reproduce the passivity tests, or check_lofar(folder)
-to check a new station run. diagnostics/legacyDirections.mat holds the old
-spectrum, four orthonormal negative current directions U and their voltages.
-diagnostics/projection.mat retains the 96-port experiment on tiles 1, 2, 5.
-A3 and A6 are the two reduced operators, V the projected excitations and T
-the old complex basis expressed in the new real basis. The 45 overlapping
-interactions are unchanged. The other 747 use inverse ACA tolerances 1000
-and 1000000. The comparison uses the original solver sign convention.
-The 15.85 percent relative Frobenius change in station Z is a comparison
-with the superseded matrix. It is not a measured error against full MoM.
+to check a new station run. Check the Hermitian part of Z, the 50 ohm scattering norm
+and reciprocity. Check basis sensitivity separately.
 
 Basis sensitivity of the 48-tile station
 Run check_convergence to compare five projections at fixed mesh and ACA

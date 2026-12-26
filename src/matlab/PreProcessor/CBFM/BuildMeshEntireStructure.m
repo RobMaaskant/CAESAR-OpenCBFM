@@ -66,6 +66,14 @@ function [Geom, Mesh] = BuildMeshEntireStructure(CBFM, Const)
             tri = [tri; Mesh.tri + max(max(tri))];
         end
         TrianglesPerBlock = [TrianglesPerBlock; BlockNo * ones(size(Mesh.tri, 1), 1)];
+        % Extraction indexes these settings by polygon, even for uniform blocks.
+        polygonCount = max(Geom.Polygons(:, 4));
+        if isscalar(Geom.ResolutionBoundaryNodes)
+            Geom.ResolutionBoundaryNodes = repmat(Geom.ResolutionBoundaryNodes, polygonCount, 1);
+        end
+        if isscalar(Mesh.CellSize)
+            Mesh.CellSize = repmat(Mesh.CellSize, polygonCount, 1);
+        end
         ResolutionBoundaryNodes = [ResolutionBoundaryNodes; Geom.ResolutionBoundaryNodes];
         CellSize = [CellSize; Mesh.CellSize];
         PolygonNodes3D = [PolygonNodes3D; Geom.x Geom.y Geom.z];

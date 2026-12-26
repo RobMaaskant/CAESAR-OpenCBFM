@@ -2,6 +2,8 @@
 // Orthographic software renderer. Depth testing keeps overlapping metal surfaces
 // visible in the correct order, including on browsers without WebGL.
 function geometryView(host, key) {
+    host.stopView?.();
+    const custom = key === "grid" || key === "ring";
     const station = key === 'HBA48Tiles';
     const line = key === 'HBA_CBFM';
     const vivaldi = ['CBFMethod', 'MLCBFM', 'PerturbedInfArray'].includes(key);
@@ -16,13 +18,13 @@ function geometryView(host, key) {
         model.peak = model.J.reduce((max,x) => Math.max(max,x),0);
     }
     const J = model.J;
-    const drive = station ? '170 MHz · 1 V on odd ports 1–31 of the first tile' :
+    const drive = custom ? '150 MHz · port 1 driven at 1 V, all other voltages zero' : station ? '170 MHz · 1 V on odd ports 1–31 of the first tile' :
         slots ? '1 GHz · slot 29 driven, other gaps matched to 50 Ω' :
         plate ? '300 MHz · plane wave, reduced solution' :
         line ? '150 MHz · first voltage drive, 11 sites' :
         key === 'PerturbedInfArray' ? '1 GHz · centre tile repeated at broadside' :
         '1 GHz · first voltage drive, 21 ports';
-    let range = model.span;
+    let range = slots ? 75 : model.span;
     const levels = new Uint8Array(J.length);
     function rescale() {
         for (let i=0; i<J.length; i++) {
@@ -44,6 +46,7 @@ function geometryView(host, key) {
         line ? ['Three central sites at 0.8 m pitch, with two feeds at each site.',
         'Eleven sites above an implicit infinite ground plane, with the centre site first in the port ordering.',
         'Crossed dipole at the origin. Feed heights are 447.5 and 457.5 mm.'] :
+        custom ? [key === 'grid' ? 'Nine crossed dipoles, 0.9 m pitch. Port 1 is at the centre.' : 'Six crossed dipoles at 1 m radius. Port 1 is on the positive x axis.'] :
         [plate ? 'One metre square conducting plate. Toggle Mesh to see the triangles.' :
         '112 interconnected tapered slots. The two orientations share a conducting ground sheet.'];
     host.innerHTML = '<div class="viewButtons"></div><canvas tabindex="0" aria-label="Rotate the antenna geometry with the arrow keys. Use plus and minus to zoom."></canvas>' +
@@ -53,26 +56,27 @@ function geometryView(host, key) {
     const choices = host.querySelector('.viewButtons');
     const tools = host.querySelectorAll('.tools button');
     const xyz = new Float32Array(3*v.length);
-    let wire = false, current = false, surface = true;
+    let wire = false, surface = true;
     let picked = null, tile = 0;
     let mode = 0, yaw, tilt, zoom, faces, offsets, centre, span, drag, frame;
     function preset(index) {
         mode = index;
+        phase = 0;
         zoom = 1;
         yaw = vivaldi ? 1.28 : line ? 0.43 : -0.65;
         tilt = vivaldi ? 0.20 : station ? 0.48 : 0.53;
-        if ((plate || slots) && mode === 1) { yaw = 0; tilt = Math.PI/2; }
+        if ((plate || slots || custom) && mode === 1) { yaw = 0; tilt = Math.PI/2; }
         if (station && mode === 1) tilt = 0.66;
         if (station && mode === 2) tilt = 0.32;
         offsets = station ? elements.slice(mode===1 ? 0 : tile*16, mode===1 ? 768 : tile*16+(mode===2 ? 1 : 16)) : [[0,0]];
         centre = station ? [[2.575,2.575,.21],[0,0,.2],[.7,.7,.24]][mode] :
-            slots ? [.53125,.46875,.15] : [0,0,plate ? 0 : line ? .33 : .17];
+            slots ? [.53125,.46875,.15] : [0,0,plate ? 0 : line || custom ? .33 : .17];
         if (station && mode !== 1) {
             const group = elements.slice(tile*16,tile*16+16);
             for (let j=0; j<2; j++) centre[j] = mode===0 ? (group[0][j]+group[15][j])/2 : group[0][j];
         }
         span = station ? [7.6,58,1.96][mode] : vivaldi ? [.60,3.55,.59][mode] :
-            line ? [2.65,9.25,1.17][mode] : slots ? 1.66 : 1.58;
+            line ? [2.65,9.25,1.17][mode] : custom ? (mode === 1 ? 4.25 : 3.8) : slots ? (mode === 1 ? 1.66 : 1.72) : 1.58;
         faces = [];
         for (let index=0; index<t.length; index++) {
             const [a,b,c] = t[index];
@@ -96,12 +100,12 @@ function geometryView(host, key) {
     }
     function draw() {
         if (surface) probe.textContent = info;
-        const w = canvas.width = drag ? 640 : 1320;
+        const w = canvas.width = drag ? 640 : auto ? 920 : 1320;
         const h = canvas.height = w * 0.69 | 0;
         const image = ctx.createImageData(w,h);
         const pixels = new Uint32Array(image.data.buffer);
         const depth = new Float32Array(w*h).fill(-Infinity);
-        picked = surface && !drag ? new Int32Array(w*h).fill(-1) : null;
+        picked = surface && !drag && !auto ? new Int32Array(w*h).fill(-1) : null;
         const cs = Math.cos(yaw), sn = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
         const s = w * zoom / span;
         for (let i=0; i<v.length; i++) {
@@ -111,7 +115,6 @@ function geometryView(host, key) {
             xyz[3*i+2] = s * (ct*(sn*x-cs*y)+st*z);
         }
         for (let k=0; k<offsets.length; k++) {
-            const heat = current ? colour(Math.max(offsets[k][2],offsets[k][3])).match(/\d+/g).map(Number) : null;
             const x=offsets[k][0]-centre[0], y=offsets[k][1]-centre[1];
             const ox=w/2+s*(cs*x+sn*y), oy=h/2-s*st*(cs*y-sn*x), oz=s*ct*(sn*x-cs*y);
             if (station && (ox < -s || ox>w+s || oy< -s || oy>h+s)) continue;
@@ -133,9 +136,9 @@ function geometryView(host, key) {
                 let light=.64+.36*Math.abs((-.38*nx-.58*ny+.72*det)/Math.sqrt(nx*nx+ny*ny+det*det));
                 const screen=f[3]===2;
                 const sample = station ? start+n-first : f[4];
-                const rgb = surface ? turbo[levels[sample]] : screen && current ? heat : screen ? (station && mode===1 && k<16 ? [89,138,178] : [42,91,125]) :
+                const rgb = surface ? turbo[levels[sample]] : screen ? (station && mode===1 && k<16 ? [89,138,178] : [42,91,125]) :
                     f[3]===1 || plate ? [68,240,222] : [255,187,78];
-                if (surface || (current && screen)) light = 1;
+                if (surface) light = 1;
                 const mesh = wire;
                 for (let j=top;j<=bottom;j++) {
                     let u=du*(left-ax)+(ax-cx)*(j-ay)/det;
@@ -256,10 +259,6 @@ function geometryView(host, key) {
         ticks();
         draw();
     };
-    const portLegend = document.createElement('div');
-    portLegend.innerHTML = '<div class="legend"><span>−80</span><i></i><span>0 dB</span></div><p class="caption">Screen colour represents the larger feed current per site relative to the station peak. Select Surface current for the actual metal currents.</p>';
-    portLegend.hidden = true;
-    if (station) panel.after(portLegend);
     const tileControl = document.createElement('label');
     if (station) {
         tileControl.textContent = 'Tile ';
@@ -270,7 +269,6 @@ function geometryView(host, key) {
         choices.after(tileControl);
     }
     const names = ['Surface current','Geometry'];
-    if (station) names.push('Port levels');
     names.forEach((label,i)=>{
         const btn = document.createElement('button');
         btn.textContent = label;
@@ -278,13 +276,68 @@ function geometryView(host, key) {
         btn.onclick=()=>{
             for (const other of modes.children) other.setAttribute('aria-pressed',other===btn);
             surface=i===0;
-            current=i===2;
             panel.hidden=!surface;
-            portLegend.hidden=!current;
             probe.textContent=info;
             draw();
         };
         modes.append(btn);
     });
-    preset(0);
+    // Render only visible models. Respect reduced motion and pause on inspection.
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let auto = !motion.matches, visible = false, loop = 0, last = 0, phase = 0;
+    const spin = document.createElement('button');
+    host.querySelector('.tools').prepend(spin);
+    function tick(now) {
+        if (!auto || !visible || document.hidden) { loop = 0; return; }
+        if (now - last >= (station && mode === 1 ? 95 : 60)) {
+            const dt = last ? Math.min((now-last)/1000, .35) : 0;
+            last = now;
+            if (vivaldi || line) {
+                phase += dt*.16;
+                yaw = (vivaldi ? 1.28 : .43) + .36*Math.sin(phase);
+            } else {
+                yaw += dt*.075;
+            }
+            draw();
+        }
+        loop = requestAnimationFrame(tick);
+    }
+    function syncSpin() {
+        cancelAnimationFrame(loop);
+        last = 0;
+        spin.textContent = auto ? 'Pause' : 'Rotate';
+        spin.setAttribute('aria-pressed', String(auto));
+        if (auto && visible && !document.hidden) loop = requestAnimationFrame(tick);
+    }
+    function stopSpin() {
+        if (!auto) return;
+        auto = false;
+        syncSpin();
+        draw();
+    }
+    spin.onclick = () => {
+        if (auto) stopSpin();
+        else { auto = true; syncSpin(); }
+    };
+    canvas.addEventListener('pointerdown',stopSpin);
+    canvas.addEventListener('keydown',stopSpin);
+    canvas.addEventListener('pointermove', e => {
+        if (e.pointerType === 'mouse' && auto) { stopSpin(); inspectSurface(e); }
+    });
+    const observer = new IntersectionObserver(entries=>{
+        visible = entries[0].isIntersecting;
+        syncSpin();
+    });
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange',syncSpin);
+    motion.addEventListener('change',stopSpin);
+    host.stopView = () => {
+        observer.disconnect();
+        cancelAnimationFrame(loop);
+        cancelAnimationFrame(frame);
+        document.removeEventListener('visibilitychange',syncSpin);
+        motion.removeEventListener('change',stopSpin);
+    };
+    syncSpin();
+    preset(station || vivaldi || line ? 1 : 0);
 }

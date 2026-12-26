@@ -20,7 +20,7 @@ cd ..
 
 ## Surface currents in 3D
 
-Open **docs/index.html** from the extracted directory. The first model shows the driven station tile at 170 MHz. Under Experiments, select **Vivaldi tiles** or **Two levels** to switch between the two 1 GHz solutions. Choose **Seven tiles** for the complete line. Select **Mesh** to inspect the triangles.
+Open **docs/index.html** from the extracted directory. The first model shows the full 48-tile station at 170 MHz. Rotation pauses on inspection. Use Rotate to restart it. For new layouts see [the design interface](docs/API.md). Under Templates, select **Vivaldi tiles** or **Two levels** to switch between the two 1 GHz solutions. The seven-tile view opens first. Select **Mesh** to inspect the triangles.
 
 The viewer uses the magnitude of the complex three-component surface current density at each triangle centroid, in A/m. It evaluates the norm as the square root of the sum of the three squared component magnitudes. Each triangle has one value. Colour shows 20 log₁₀(|J| / peak) with one peak across the entire model, including when zoomed into one tile. Changing the colour range clips the display at its lower limit without changing the sampled value. The readout shows the selected triangle's magnitude and relative level. It does not show phase or direction.
 
@@ -36,7 +36,7 @@ The viewer uses the magnitude of the complex three-component surface current den
 
 **Station geometry.** All 16 sites in each tile share one conducting 5 × 5 m screen. There are 48 separate screens and 15 cm gaps between adjacent tiles. The mesh contains 281,856 ground triangles with 1,200 m² of total area and 960 m of exterior boundary. No internal slot edges were found. The one-element view crops the screen for inspection. Selecting another tile changes only the view, leaving the excitation on tile 1.
 
-**Distinguish the layers.** Surface current includes the dipoles and the finite ground screens. Geometry shows metal without a field overlay. Port levels colours each station site by the larger of its two feed-current magnitudes in amperes. For models with an ideal infinite ground plane, the plane itself is implicit.
+**Distinguish the layers.** Surface current includes the dipoles and the finite ground screens. Geometry shows metal without a field overlay. For models with an ideal infinite ground plane, the plane itself is implicit.
 
 **Numerical source.** The reconstruction uses GetCurCentroids and the same drive, ground exclusion and basis expansion as [the MATLAB figure exporter](export_cbfm_figures.m). The connected-slot model uses J from TSA112-results.mat. The station retains all 539,904 triangle samples with nine mesh templates and separate magnitudes per site. The finite-image example repeats the 1,422-face tile at the specified offsets. The web data stores magnitudes in single precision and rounds coordinates to 0.1 micrometres. For new input parameters, run the solver and use its outputs for analysis. The website displays the supplied runs.
 
