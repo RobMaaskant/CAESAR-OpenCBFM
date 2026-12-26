@@ -1,6 +1,7 @@
 function [Z, folder, xy] = design_array(layout, pitch, plots)
     % DESIGN_ARRAY Create a planar array from a named layout or N-by-2 coordinates.
     %   design_array('grid', 0.9) centres a 3-by-3 grid on feed pair 1/2.
+    %   design_array('irregular', 1) uses unequal angular intervals.
     %   design_array('ring', 1) places six sites at a radius of 1 m.
     %   design_array([0 0; 1 0; 0 1]) uses physical positions in metres.
     if nargin < 1, layout = 'grid'; end
@@ -18,11 +19,15 @@ function [Z, folder, xy] = design_array(layout, pitch, plots)
                 [x, y] = meshgrid(-1:1);
                 xy = pitch * [x(:), y(:)];
                 xy = xy([5 1:4 6:9], :);
+            case 'irregular'
+                % Fixed angles keep all sites on the same circle.
+                phi = [0 54 125 181 237 306].';
+                xy = pitch * [cosd(phi), sind(phi)];
             case 'ring'
                 phi = (0:60:300).';
                 xy = pitch * [cosd(phi), sind(phi)];
             otherwise
-                error('Choose grid, ring or a matrix of [x y] coordinates in metres.');
+                error('Choose grid, ring, irregular or a matrix of [x y] coordinates in metres.');
         end
     end
 

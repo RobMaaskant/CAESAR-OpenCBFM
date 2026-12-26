@@ -19,7 +19,7 @@ The driver first solves radius 1 at the selected pitch. It stops before the larg
 
 Each examples folder has a data.mat with smallZ and directZ (small test), Z (full reduced model), xy (metres) and voltage (volts). Compute accepted power in watts from 0.5 * real(voltage' * (Z \ voltage)) using peak phasors. See the worked drivers for plotting and use check_release for saved-data verification.
 
-**Closely spaced loops.** Run `design_aperture('denseLoops', 8)` for the separately checked 0.80 m lattice. Rebuild with CompileAll first. The dense project uses reciprocal quadrature and real basis vectors. Changing pitch in the standard project alone does not select those settings. See [the full MoM and radiated-power tests](../validation/DENSE_LOOPS.md).
+**Closely spaced loops.** Run `design_aperture('denseLoops', 8)` for the separately checked 0.80 m lattice. Rebuild with CompileAll first. All MATLAB solver paths now use reciprocal quadrature by default. The dense project also uses real basis vectors. Changing pitch alone does not select that basis. See [the full MoM and radiated-power tests](../validation/DENSE_LOOPS.md).
 
 ## Choose a template
 
@@ -57,3 +57,11 @@ save(fullfile(here, 'results.mat'), 'Z', 'sites', 'reference');
 compare_planar is for 2–12 of these identical translated elements. It assembles the dense unreduced EFIE on the same mesh and reuses equal offsets. Report norm(Z−Zfull,'fro') / norm(Zfull,'fro') and the largest entrywise difference in ohms. This isolates basis reduction error. Both calculations share a kernel, mesh and feed model. Refine the mesh separately and check reciprocity, power and basis sensitivity before design decisions. Dense memory scales quadratically with unknown count. Larger arrays need estimates and a smaller direct check.
 
 The grid and ring projects contain computed matrices and scripts. The five-site L above gave a 0.00108% relative difference from direct MoM (maximum 0.00335 Ω). Inspect coordinates and port order after every change.
+
+## Integration and additional layouts
+
+The MATLAB drivers request reciprocal PEC integration by default. Near pairs use singularity extraction with three terms and 256 observation points against seven source points. The reactive part averages the two integration directions. The smooth radiation term and separated pairs use seven points on each triangle. OpenMoM uses several example-specific schedules. The two projects share the EFIE formulation and integration routines but their numerical settings need not match. Keep the environment variable OPENCBFM_QUADRATURE unset for normal solves. Its benchmark setting is for reproducing historical timings. Do not mix settings within a comparison.
+
+- Run design_array('irregular',1,false) for a ring with azimuths 0, 54, 125, 181, 237 and 306 degrees. Compare with design_array('ring',1,false). Pass each returned folder to compare_planar.
+- Run run_cbfm('SquarePlate',false,2) to halve the nominal spacing to 25 mm. Use 1 for 50 mm. The file plate_comparison.mat holds both complex current vectors on each of the two cuts. Both methods evaluate the same side of each centre line, with a 20 nm transverse offset to avoid ambiguous triangle edges.
+- For a conducting airframe see the [mesh and validation procedure](../examples/aircraft/README.md). The geometry is generated in MATLAB. This example does not import arbitrary CAD files.

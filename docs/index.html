@@ -10,6 +10,7 @@
 <script defer src="meshes.js"></script>
 <script defer src="apertures.js"></script>
 <script defer src="designs.js"></script>
+<script defer src="airframe.js"></script>
 <script defer src="geometry.js"></script>
 <script defer src="app.js"></script>
 <script defer src="projects.js"></script>
@@ -53,7 +54,7 @@
 <p><b>Can a 289-port array pass the small-array test and still fail at full size?</b> At 0.80 m pitch, some loop currents nearly cancel in the far field. We compared the port matrix with a 16,184-unknown direct MoM solve and compared accepted power with an independent radiation integral. <a class="link" href="#dense">See the dense loop test ↓</a></p>
 <div id="designs"></div><div class="experiment"><div>
 <h3 id="question"></h3><blockquote id="brief"></blockquote><button id="copyBrief">Copy project prompt</button><small id="briefStatus" role="status"></small>
-<p id="finding"></p><p id="checks"></p><code id="call"></code>
+<button id="jetSwitch" hidden></button> <a class="link" id="jetImage" href="aircraft-comparison.png" hidden>Compare currents ↗</a><p id="finding"></p><p id="checks"></p><code id="call"></code>
 <a class="link" id="report">PDF report ↗</a><a class="link" id="driver">MATLAB driver ↗</a><a class="link" id="mat">Matrices ↓</a>
 </div><div><div class="three" id="design"></div><figcaption id="designCredit">Credits: ASTRON, LOFAR project · Crossed-dipole geometry</figcaption></div></div></section>
 <section id="validation">
@@ -76,9 +77,13 @@
 <a class="link" href="loop-validation.pdf">Passivity study ↗</a>
 <a class="link" href="../validation/DENSE_LOOPS.md">Reproduce the test ↗</a>
 <a class="link" href="../validation/dense_loops.mat">Port matrices ↓</a>
+<h3>Does halving the mesh spacing help?</h3>
+<p>For a one-metre plate, the relative error in the two complex centre cuts falls from 2.39% with 1,160 RWGs to 1.86% with 4,720. Both reductions retain 44 modes. CBFM and direct MoM sample exactly the same side of each triangle boundary.</p>
+<a class="link" href="plate.pdf">Compare both cuts ↗</a>
+<a class="link" href="../validation/plate_meshes.mat">Complex samples ↓</a>
 <h3>How long does each case take?</h3>
 <div class="times"><table>
-<caption>Computation time per simulation (hours, minutes, seconds)</caption>
+<caption>Original seven-run baseline · before the integration update (hours, minutes, seconds)</caption>
 <thead><tr><th scope="col">Model</th><th scope="col">Computation time</th></tr></thead>
 <tbody><tr data-project="SquarePlate"><th scope="row">Square plate</th><td>00:02:17</td></tr>
 <tr data-project="HBA_CBFM"><th scope="row">11-site dipole line</th><td>00:00:48</td></tr>

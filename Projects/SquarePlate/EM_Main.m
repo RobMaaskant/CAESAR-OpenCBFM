@@ -1,4 +1,4 @@
-function EM_Main(plots)
+function EM_Main(plots, refinement)
     % EM_MAIN Compare reduced and full currents on a square plate.
     % Click Run for figures, or call run_cbfm('SquarePlate', false) from OpenCBFM.
 
@@ -9,6 +9,12 @@ function EM_Main(plots)
         run_cbfm('SquarePlate', true);
         return
     end
+
+    if nargin < 2, refinement = 1; end
+    spacing = 0.05 / refinement;
+    % Sample identical positions on the same side of each RWG interface.
+    cut = linspace(-0.5, 0.5, 41).';
+    cut(2:end - 1) = cut(2:end - 1) + 1e-8;
 
     % Name the directory for the mesh, solver log and frequency files.
     Const.OutputDirName = 'EM_Output';
@@ -34,9 +40,9 @@ function EM_Main(plots)
     Const.RadiationEfficiency = false;
 
     % Set the boundary spacing in metres, either globally or per polygon.
-    Geom.ResolutionBoundaryNodes = 0.05;
+    Geom.ResolutionBoundaryNodes = spacing;
     % Set the target spacing of interior mesh nodes in metres.
-    Mesh.CellSize = 0.05;
+    Mesh.CellSize = spacing;
 
     % Give one feed centre [x y z] in metres per port.
     Geom.Ports = [];
@@ -89,9 +95,9 @@ function EM_Main(plots)
                                          0.25 0.25 0
                                          0.25 -0.25 0];
     % Set the edge node spacing of the block polygons in metres.
-    CBFM.Block(1).ResolutionBoundaryNodes = 0.05;
+    CBFM.Block(1).ResolutionBoundaryNodes = spacing;
     % Set the interior mesh spacing on the block in metres.
-    CBFM.Block(1).CellSize = 0.05;
+    CBFM.Block(1).CellSize = spacing;
     % Locate feeds in the local coordinates of the block, before translation.
     CBFM.Block(1).Ports = [];
     % Retain modes with singular value above the largest divided by this value.
@@ -166,10 +172,10 @@ function EM_Main(plots)
     load('MeshOfEntireStructure.mat', 'Geom', 'Mesh');
     cd ..;
 
-    X = [[-0.5:0.05 + 1e-8:0.5] 0.5].';
+    X = cut;
     SampleNodes = zeros(length(X), 3);
     SampleNodes(:, 1) = X;
-    SampleNodes(:, 2) = SampleNodes(:, 2) + 1e-8;
+    SampleNodes(:, 2) = 2e-8;
 
     cd(Const.ProjectPath);
     cd([Const.OutputDirName '/Temp']);
@@ -186,10 +192,10 @@ function EM_Main(plots)
         plot(SampleNodes(:, 1), abs(Japprox1(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
     end
 
-    Y = [[-0.5:0.05 + 1e-8:0.5] 0.5].';
+    Y = cut;
     SampleNodes = zeros(length(Y), 3);
     SampleNodes(:, 2) = Y;
-    SampleNodes(:, 1) = SampleNodes(:, 1) + 1e-8;
+    SampleNodes(:, 1) = 2e-8;
     Japprox2 = GetSurfaceCurrentAtNodes(Geom, Mesh, Jvec, SampleNodes);
     if plots
         plot(SampleNodes(:, 2), abs(Japprox2(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
@@ -228,9 +234,9 @@ function EM_Main(plots)
     Const.RadiationEfficiency = false;
 
     % Set the boundary spacing in metres, either globally or per polygon.
-    Geom.ResolutionBoundaryNodes = 0.05;
+    Geom.ResolutionBoundaryNodes = spacing;
     % Set the target spacing of interior mesh nodes in metres.
-    Mesh.CellSize = 0.05;
+    Mesh.CellSize = spacing;
 
     % Give one feed centre [x y z] in metres per port.
     Geom.Ports = [];
@@ -355,10 +361,10 @@ function EM_Main(plots)
     load('MeshOfEntireStructure.mat', 'Geom', 'Mesh');
     cd ..;
 
-    X = [[-0.5:0.05 + 1e-8:0.5] 0.5].';
+    X = cut;
     SampleNodes = zeros(length(X), 3);
     SampleNodes(:, 1) = X;
-    SampleNodes(:, 2) = SampleNodes(:, 2) - 1e-8;
+    SampleNodes(:, 2) = 2e-8;
     Jtrue1 = GetSurfaceCurrentAtNodes(Geom, Mesh, I.Receive, SampleNodes);
     if plots
         figure('Name', 'SquarePlate | Full MoM');
@@ -366,10 +372,10 @@ function EM_Main(plots)
         plot(SampleNodes(:, 1), abs(Jtrue1(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
     end
 
-    Y = [[-0.5:0.05 + 1e-8:0.5] 0.5].';
+    Y = cut;
     SampleNodes = zeros(length(Y), 3);
     SampleNodes(:, 2) = Y;
-    SampleNodes(:, 1) = SampleNodes(:, 1) - 1e-8;
+    SampleNodes(:, 1) = 2e-8;
     Jtrue2 = GetSurfaceCurrentAtNodes(Geom, Mesh, I.Receive, SampleNodes);
     if plots
         plot(SampleNodes(:, 2), abs(Jtrue2(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
@@ -390,5 +396,7 @@ function EM_Main(plots)
     relative = norm(Jtrue - Japprox, 'fro') / norm(Jtrue, 'fro');
     squaredPercent = 100 * relative^2;
     fprintf('Surface current cuts, relative L2 %.5g, squared error %.5g %%\n', relative, squaredPercent);
-    save('plate_comparison.mat', 'Jtrue', 'Japprox', 'relative', 'squaredPercent', 'X', 'Y');
+    rwg = size(Mesh.RWG, 1);
+    coeffError = norm(Jvec - I.Receive) / norm(I.Receive);
+    save('plate_comparison.mat', 'spacing', 'rwg', 'coeffError', 'Jtrue', 'Japprox', 'relative', 'squaredPercent', 'X', 'Y');
 end

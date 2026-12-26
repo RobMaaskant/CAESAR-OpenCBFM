@@ -3,6 +3,8 @@
 // visible in the correct order, including on browsers without WebGL.
 function geometryView(host, key) {
     host.stopView?.();
+    const sections = key === 'airframe';
+    const jet = sections || key === 'aircraft';
     const loops = key === 'loops';
     const aperture = loops || key === 'directors';
     const custom = key === "grid" || key === "ring";
@@ -14,19 +16,19 @@ function geometryView(host, key) {
     const model = meshes[key];
     const {v, t, cells} = model;
     // The exported values are magnitudes of complex centroid currents in A/m.
-    if (!model.J) {
+    if (!sections && !model.J) {
         const bytes = Uint8Array.from(atob(model.amps), c => c.charCodeAt(0));
         model.J = new Float32Array(bytes.buffer);
         model.peak = model.J.reduce((max,x) => Math.max(max,x),0);
     }
-    const J = model.J;
-    const drive = aperture ? '150 MHz · Gaussian voltage taper · 1 V centre · infinite PEC ground' : custom ? '150 MHz · port 1 driven at 1 V, all other voltages zero' : station ? '170 MHz · 1 V on odd ports 1–31 of the first tile' :
+    let J = sections ? [] : model.J;
+    const drive = jet ? "30 MHz · 1 V blade excitation · free space" : aperture ? '150 MHz · Gaussian voltage taper · 1 V centre · infinite PEC ground' : custom ? '150 MHz · port 1 driven at 1 V, all other voltages zero' : station ? '170 MHz · 1 V on odd ports 1–31 of the first tile' :
         slots ? '1 GHz · slot 29 driven, other gaps matched to 50 Ω' :
         plate ? '300 MHz · plane wave, reduced solution' :
         line ? '150 MHz · first voltage drive, 11 sites' :
         key === 'PerturbedInfArray' ? '1 GHz · centre tile repeated at broadside' :
         '1 GHz · first voltage drive, 21 ports';
-    let range = slots ? 75 : model.span;
+    let range = slots || sections ? 75 : model.span;
     const levels = new Uint8Array(J.length);
     function rescale() {
         for (let i=0; i<J.length; i++) {
@@ -35,10 +37,10 @@ function geometryView(host, key) {
         }
     }
     rescale();
-    const views = aperture ? ['Full array', 'Central nine', 'One element'] : station ? ['16-element tile', 'Full station', 'One element'] :
+    const views = jet ? ['Aircraft', 'Plan', 'Antenna', 'Engine'] : aperture ? ['Full array', 'Central nine', 'One element'] : station ? ['16-element tile', 'Full station', 'One element'] :
         vivaldi ? ['Three-element tile', 'Seven tiles', 'One element'] :
         line ? ['Centre sites', 'All 11 sites', 'One element'] : ['Oblique', 'Top'];
-    const notes = aperture ? [loops ? '289 rectangular loops · 1.50 m pitch' : '253 driven strips · 506 passive directors · 1.05 m pitch',
+    const notes = jet ? [sections ? 'Curved PEC model · 17 sections · 19,504 triangles · colours show domains' : 'Curved mesh · 19,504 triangles · blade above the cabin'] : aperture ? [loops ? '289 rectangular loops · 1.50 m pitch' : '253 driven strips · 506 passive directors · 1.05 m pitch',
         'Detail from the full solution. All surrounding sites remain in the calculation.',
         loops ? '0.52 × 0.48 m loop with a feed on the lower rail.' : 'The 0.92 m driven strip sits below 0.84 and 0.78 m directors.'] : station ? [
         '16 crossed dipoles share one continuous 5 × 5 m screen. Adjacent tiles are separated by 15 cm.',
@@ -50,7 +52,7 @@ function geometryView(host, key) {
         line ? ['Three central sites at 0.8 m pitch, with two feeds at each site.',
         'Eleven sites above an implicit infinite ground plane, with the centre site first in the port ordering.',
         'Crossed dipole at the origin. Feed heights are 447.5 and 457.5 mm.'] :
-        custom ? [key === 'grid' ? 'Nine crossed dipoles, 0.9 m pitch. Port 1 is at the centre.' : 'Six crossed dipoles at 1 m radius. Port 1 is on the positive x axis.'] :
+        custom ? [key === 'grid' ? 'Nine crossed dipoles, 0.9 m pitch. Port 1 is at the centre.' : 'Six unevenly spaced crossed dipoles at 1 m radius. Port 1 is on the positive x axis.'] :
         [plate ? 'One metre square conducting plate. Toggle Mesh to see the triangles.' :
         '112 interconnected tapered slots. The two orientations share a conducting ground sheet.'];
     host.innerHTML = '<div class="viewButtons"></div><canvas tabindex="0" aria-label="Rotate the antenna geometry with the arrow keys. Use plus and minus to zoom."></canvas>' +
@@ -68,19 +70,20 @@ function geometryView(host, key) {
         phase = 0;
         zoom = station && mode === 1 ? 1.25 ** 2 : 1;
         yaw = vivaldi ? 1.28 : line ? 0.43 : -0.65;
-        tilt = vivaldi ? 0.20 : station ? 0.48 : 0.53;
-        if ((plate || slots || custom) && mode === 1) { yaw = 0; tilt = Math.PI/2; }
+        tilt = jet ? .68 : vivaldi ? 0.20 : station ? 0.48 : 0.53;
+        if ((plate || slots || custom || jet) && mode === 1) { yaw = 0; tilt = Math.PI/2; }
         if (aperture) tilt = loops ? .74 : mode === 2 ? .29 : .57;
         if (station && mode === 1) tilt = 0.66;
+        if (jet && mode >= 2) tilt = mode === 2 ? .18 : -.22;
         if (station && mode === 2) tilt = 0.32;
         offsets = station ? elements.slice(mode===1 ? 0 : tile*16, mode===1 ? 768 : tile*16+(mode===2 ? 1 : 16)) : [[0,0]];
-        centre = aperture ? (loops ? [0,.22,.50] : [0,0,.84]) : station ? [[2.575,2.575,.21],[0,0,.2],[.7,.7,.24]][mode] :
+        centre = jet ? [[19.735,0,1],[19.735,0,0],[10.18,0,2.4],[15.4,-5.5,-1.7]][mode] : aperture ? (loops ? [0,.22,.50] : [0,0,.84]) : station ? [[2.575,2.575,.21],[0,0,.2],[.7,.7,.24]][mode] :
             slots ? [.53125,.46875,.15] : [0,0,plate ? 0 : line || custom ? .33 : .17];
         if (station && mode !== 1) {
             const group = elements.slice(tile*16,tile*16+16);
             for (let j=0; j<2; j++) centre[j] = mode===0 ? (group[0][j]+group[15][j])/2 : group[0][j];
         }
-        span = aperture ? (loops ? [36.5,6.65,1.08] : [21.4,4.95,1.55])[mode] : station ? [7.6,58,1.96][mode] : vivaldi ? [.60,3.55,.59][mode] :
+        span = jet ? [49,59,6,9][mode] : aperture ? (loops ? [36.5,6.65,1.08] : [21.4,4.95,1.55])[mode] : station ? [7.6,58,1.96][mode] : vivaldi ? [.60,3.55,.59][mode] :
             line ? [2.65,9.25,1.17][mode] : custom ? (mode === 1 ? 4.25 : 3.8) : slots ? (mode === 1 ? 1.66 : 1.72) : 1.58;
         faces = [];
         for (let index=0; index<t.length; index++) {
@@ -135,7 +138,7 @@ function geometryView(host, key) {
                 if (Math.abs(det)<.001) continue;
                 const du=(cy-ay)/det, dv=(ay-by)/det;
                 const sample = station ? start+n-first : f[3];
-                const rgb = turbo[levels[sample]];
+                const rgb = turbo[sections ? 30 + (model.s[sample]*83)%206 : levels[sample]];
                 const mesh = wire;
                 for (let j=top;j<=bottom;j++) {
                     let u=du*(left-ax)+(ax-cx)*(j-ay)/det;
@@ -161,7 +164,7 @@ function geometryView(host, key) {
     }
     function rotate(dx,dy) {
         yaw+=dx;
-        tilt=Math.max(.035,Math.min(Math.PI/2,tilt+dy));
+        tilt=Math.max(jet ? -Math.PI/2 : .035,Math.min(Math.PI/2,tilt+dy));
         refresh();
     }
     function magnify(ratio) {
@@ -237,10 +240,11 @@ function geometryView(host, key) {
     });
     spectrum.append(ramp);
     const probe = panel.querySelector('.probe');
-    const info = 'Peak '+model.peak.toPrecision(4)+' A/m · Pause to sample';
+    panel.hidden = sections;
+    const info = sections ? '' : (jet ? 'Full MoM peak ' : 'Peak ')+model.peak.toPrecision(4)+' A/m · Pause to sample';
     probe.textContent = info;
     function inspectSurface(event) {
-        if (!picked) return;
+        if (sections || !picked) return;
         const bounds = canvas.getBoundingClientRect();
         const i = Math.floor((event.clientX-bounds.left)*canvas.width/bounds.width);
         const j = Math.floor((event.clientY-bounds.top)*canvas.height/bounds.height);
@@ -261,6 +265,20 @@ function geometryView(host, key) {
         ticks();
         draw();
     };
+    if (jet && !sections) {
+        const compare = document.createElement('select');
+        compare.setAttribute('aria-label','Aircraft current solution');
+        compare.add(new Option('Full MoM','amps'));
+        compare.add(new Option('CBFM + ACA','reduced'));
+        compare.add(new Option('Complex difference','error'));
+        compare.onchange = () => {
+            const bytes = Uint8Array.from(atob(model[compare.value]), c => c.charCodeAt(0));
+            J = new Float32Array(bytes.buffer);
+            rescale();
+            draw();
+        };
+        panel.querySelector('b').replaceWith(compare);
+    }
     const tileControl = document.createElement('label');
     if (station) {
         tileControl.textContent = 'Tile ';

@@ -28,6 +28,10 @@ Repeat the passivity and reciprocity checks on the full array. A small-array com
 
 The [0.80 m passivity test](validation/DENSE_LOOPS.md) compares a 289-port reduced model with direct MoM on all 16,184 current unknowns. It also checks power by integrating the radiation from a weakly radiating excitation. Run `check_release` to verify the stored results.
 
+## Beyond arrays
+
+[Blade on a 737-inspired airframe](examples/aircraft/README.md) · [curved mesh](examples/aircraft/aircraft_refined.m) · [iterative solver](examples/aircraft/run_aircraft_adaptive.m) · [surface currents](docs/aircraft-comparison.png). Inspect the 17 sections and their shared junctions. Start with the small model before allocating the full matrix.
+
 ## Two large aperture studies
 
 Both use the EFIE at 150 MHz in free space above an infinite PEC ground plane. The examples apply a Gaussian voltage taper V = exp(−3(x²+y²)/a²) volts, where a is the maximum absolute site coordinate. All feed phases are zero. Current maps combine the unit-voltage solutions, with a single colour scale for the entire aperture.
@@ -42,7 +46,7 @@ Run check_release to repeat the comparisons and test the full port spaces from s
 | Layout | First-polarization coupling | Relative impedance error against direct MoM |
 |---|---|---|
 | [3 × 3 grid](docs/grid.pdf) · [run](examples/grid/run_grid.m) | Nearest neighbours along x and y, 41.81 and 35.23 Ω | 0.00146% |
-| [Six-site ring](docs/ring.pdf) · [run](examples/ring/run_ring.m) | Next and opposite sites, 27.17 and 2.75 Ω | 0.000105% |
+| [Irregular ring](docs/ring.pdf) · [run](examples/ring/run_ring.m) | Sites 2 and 4, 31.69 and 2.77 Ω | 0.0000392% |
 
 Both use 150 MHz, aligned crossed dipoles and an infinite PEC ground plane. The error is the Frobenius norm of the matrix difference divided by the direct MoM norm on the same mesh. This checks reduction only.
 
@@ -88,7 +92,7 @@ The station has no direct full-MoM reference. Its 10,752-mode impedance matrix d
 
 ## Plan an experiment
 
-The seven example runs totalled **56 min 42 s** on a Dell Pro 14 Plus PB14250, Intel Core Ultra 7 255U (12 cores, 14 logical processors), 32 GB RAM, Windows 11 Education x64 build 26300, MATLAB R2026b Update 1 and MinGW-w64. These are [single-run timings](validation/reproduction/timings.csv). For the saved-data checks alone, run `check_release` in MATLAB without compiling.
+Before the reciprocal integration update, the seven example runs totalled **56 min 42 s** on a Dell Pro 14 Plus PB14250, Intel Core Ultra 7 255U (12 cores, 14 logical processors), 32 GB RAM, Windows 11 Education x64 build 26300, MATLAB R2026b Update 1 and MinGW-w64. These are [single-run timings](validation/reproduction/timings.csv). For the saved-data checks alone, run `check_release` in MATLAB without compiling.
 
 To extend a case with a coding agent, open the repository and ask it to read [AGENTS.md](AGENTS.md). Use the prompts in the offline explorer or adapt this one.
 

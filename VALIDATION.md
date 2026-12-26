@@ -67,3 +67,10 @@ Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64
 The batch used revision cac3771 and the default 11-site HBA case. Each case ran once in a new folder with figures disabled and automatic matrix storage. The station started without checkpoints. The total uses unrounded times and excludes compilation and post-run checks. System load was uncontrolled. Use `benchmark_cbfm` to repeat measurements.
 
 All six port models passed passivity checks. The fresh slot-array radiation integral reproduced the archived value and differed from accepted power by 0.00374%. See [individual differences](validation/reproduction/differences.csv) for the numerical comparisons.
+
+
+## Installed antenna at 30 MHz
+
+[Airframe benchmark and reproduction steps](examples/aircraft/README.md) · [Current comparison](docs/aircraft-comparison.png). The 29,024-unknown comparison tests the reduction on a shared PEC mesh. Its area-weighted surface-current difference is 0.137%. The full and reduced calculations share the same integration kernel.
+
+The seven template timings in the reproduction records describe the archived runs. The current drivers default to reciprocal integration. See [integration settings](docs/API.md) before comparing elapsed times or changing quadrature.

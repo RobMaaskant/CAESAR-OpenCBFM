@@ -19,9 +19,9 @@ const cases = [
      'Reproduce the 21-port single-level Vivaldi model. Plot coupling versus physical separation. Then enrich the basis and compare the impedance and field errors with direct MoM.',
      'The 105-mode case differs from full MoM by 0.456% in impedance and 4.20% in the sampled field. These observables respond differently to truncation.',
      ['patterns', 'Z']],
-    ['SquarePlate', 'Square plate', 'Where is current hardest to resolve?', 8,
+    ['SquarePlate', 'Square plate', 'How do the centre cuts change with mesh size?', 8,
      'Illuminate the plate at 300 MHz. Compare the reduced current with full MoM along both centre cuts. Repeat after refining the mesh and label the error norms.',
-     'The 44-mode solution differs by 1.82% in the current coefficients and 8.50% along the centre cuts. Both values are relative norms.',
+     'With 44 modes on each mesh, halving the spacing from 50 to 25 mm lowers the relative centre-cut error from 2.39% to 1.86%. The coefficient error falls from 1.82% to 1.40%. Each comparison uses direct MoM on the same mesh.',
      ['cuts', 'CBFM_current', 'MoM_current']],
     ['PerturbedInfArray', 'Finite images', 'How many neighbours are enough?', 13,
      'Reproduce broadside excitation with the finite image set. Add one ring of neighbours, then compare the active impedance with the seven-tile calculation. Document the truncation.',
@@ -54,13 +54,13 @@ chooser('choices', cases.map(c => c[1]), i => {
     byId('credit').textContent = key === 'SquarePlate' ? '' :
         'Credits: ASTRON, ' + (key.startsWith('HBA') ? 'LOFAR project' : 'EMBRACE project');
     const run = document.querySelector('[data-project="' + key + '"]');
-    byId('caseTime').textContent = 'Run time  ·  ' + run.cells[1].textContent + '  ·  See timings ↓';
+    byId('caseTime').textContent = 'Baseline  ·  ' + run.cells[1].textContent + '  ·  See timings ↓';
     byId('title').textContent = title;
     byId('prompt').textContent = prompt;
     byId('info').textContent = '';
     byId('result').textContent = result;
     byId('command').textContent = key === 'HBA_CBFM' ? '[Z, folder] = first_array(7);' : "folder = run_cbfm('" + key + "', true);";
-    byId('guide').href = 'OpenCBFM-EM-Guide.pdf#page=' + page;
+    byId('guide').href = key === 'SquarePlate' ? 'plate.pdf' : 'OpenCBFM-EM-Guide.pdf#page=' + page;
     chooser('plots', ['3D currents', ...plots.map(p => labels[p])], index => {
         const model = byId('model');
         model.stopView?.();
@@ -72,7 +72,7 @@ chooser('choices', cases.map(c => c[1]), i => {
             return;
         }
         const j = index - 1;
-        const src = '../validation/plots/' + key + '_' + plots[j] + '.png';
+        const src = plots[j] === 'cuts' ? 'plate-cuts.png' : '../validation/plots/' + key + '_' + plots[j] + '.png';
         byId('plot').alt = name + ' · ' + labels[plots[j]];
         byId('plot').src = byId('zoom').href = src;
     });
