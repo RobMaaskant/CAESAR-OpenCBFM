@@ -49,7 +49,7 @@ function check_release(fresh)
     folder = run_cbfm('HBA_CBFM', false, 7);
     check_port_passivity(folder);
     solution = load(fullfile(folder, 'EM_Output', 'EngineDataFreqNo1.mat'), 'Zant');
-    reference = load(fullfile(root, 'validation', 'seven_Z.mat'), 'Z');
+    reference = load(fullfile(root, 'validation', 'seven_reciprocal.mat'), 'Z');
     assert(isequal(size(solution.Zant), [14 14]));
     delta = norm(solution.Zant - reference.Z, 'fro') / norm(reference.Z, 'fro');
     fprintf('Seven-site relative impedance difference from archive %.12g\n', delta);

@@ -25,7 +25,9 @@ function folder = run_cbfm(name, plots, elementCount, resume)
     aliases = {'plate', 'hba', 'embrace', 'multilevel', 'perturbed', 'lofar', 'slots'};
     index = find(strcmpi(name, labels) | strcmpi(name, aliases), 1);
     assert(~isempty(index), 'Choose one of these projects: %s', strjoin(labels, ', '));
-    if ~isempty(elementCount)
+    if index == 1 && ~isempty(elementCount)
+        assert(isscalar(elementCount) && ismember(elementCount, [1 2]), 'Use plate refinement 1 or 2.');
+    elseif ~isempty(elementCount)
         assert(index == 2, 'The element count applies only to HBA_CBFM.');
         if isstruct(elementCount)
             aperture_geometry(elementCount.kind, elementCount.radius);

@@ -44,7 +44,7 @@ function [ZBlock, ZIBC] = ...
         omega = 2 * pi * Freq;
         k = omega * sqrt(mu * epsMedium);
         rows = pecSupport(Nodes, Tris, RWGs);
-        reciprocal = isfield(Const, 'ReciprocalQuadrature') && Const.ReciprocalQuadrature;
+        reciprocal = reciprocalQuadrature(Const);
         ZBlock = pecTile(rows(ObservationRWGs, :), rows(SourceRWGs, :), ...
                          k, omega * mu / k, logical(InfGND), reciprocal);
         assert(all(isfinite(ZBlock), 'all'), 'Nonfinite PEC impedance.');

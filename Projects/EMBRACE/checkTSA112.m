@@ -27,7 +27,7 @@ function residual = checkTSA112(folder)
         u = ids{j};
         v = flipud(u);
         cached = tsa112Matrix(Const, u, v);
-        direct = pecTile(geometry(u, :), geometry(v, :), Const.k, Const.Omega * Const.Mu / Const.k);
+        direct = pecTile(geometry(u, :), geometry(v, :), Const.k, Const.Omega * Const.Mu / Const.k, false, reciprocalQuadrature());
         residual(j) = norm(cached - direct, 'fro') / norm(direct, 'fro');
     end
     fprintf('Junction residuals %.4g and %.4g\n', residual);

@@ -12,7 +12,8 @@ function value = stationCheckpoint(action, folder, varargin)
                      dir(fullfile(folder, 'src', 'matlab', '**', '*.m')); ...
                      dir(fullfile(folder, 'bin', '*_win64.exe')); ...
                      dir(fullfile(folder, 'bin', ['pecTile.' mexext]))];
-            value = cell(numel(files), 2);
+            value = cell(numel(files) + 1, 2);
+            value(end, :) = {'reciprocalQuadrature', reciprocalQuadrature()};
             for k = 1:numel(files)
                 file = fullfile(files(k).folder, files(k).name);
                 value(k, :) = {file(numel(folder) + 2:end), digest(file)};

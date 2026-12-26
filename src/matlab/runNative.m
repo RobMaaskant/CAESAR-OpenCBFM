@@ -4,7 +4,8 @@ function runNative(target, input, settings)
     program = fullfile(root, 'bin', [target '_win64.exe']);
     assert(isfile(program), 'Open CompileAll.m in MATLAB and click Run first.');
     option = '';
-    if nargin > 2 && isfield(settings, 'ReciprocalQuadrature') && settings.ReciprocalQuadrature
+    if nargin < 3, settings = struct(); end
+    if strcmp(target, 'buildmomblock') && reciprocalQuadrature(settings)
         option = ' --reciprocal';
     end
     folder = fileparts(fileparts(pwd));

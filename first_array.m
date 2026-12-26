@@ -26,10 +26,10 @@ function [Z, folder] = first_array(sites, plots)
 
     % The saved direct solution is valid only for the original seven sites.
     if sites == 7
-        ref = load(fullfile(root, 'validation', 'MoM7.mat'), 'Z');
-        delta = Z - ref.Z;
+        ref = load(fullfile(root, 'validation', 'seven_reciprocal.mat'), 'Zfull');
+        delta = Z - ref.Zfull;
         fprintf('Relative matrix difference %.6f %%\n', ...
-                100 * norm(delta, 'fro') / norm(ref.Z, 'fro'));
+                100 * norm(delta, 'fro') / norm(ref.Zfull, 'fro'));
         fprintf('Largest absolute difference %.6f ohm\n', max(abs(delta(:))));
     end
     if plots
@@ -38,7 +38,7 @@ function [Z, folder] = first_array(sites, plots)
         plot(ports, abs(Z(:, 1)), 'o-', 'LineWidth', 1.4);
         if sites == 7
             hold on;
-            plot(ports, abs(ref.Z(:, 1)), 'x', 'MarkerSize', 10, 'LineWidth', 1.5);
+            plot(ports, abs(ref.Zfull(:, 1)), 'x', 'MarkerSize', 10, 'LineWidth', 1.5);
             legend('CBFM', 'Direct MoM', 'Location', 'best');
         end
         xlabel('Port index');

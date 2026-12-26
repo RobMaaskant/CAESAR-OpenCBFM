@@ -53,7 +53,7 @@ function Z = tsa112Matrix(Const, rows, cols)
             offset = centre(a, :) - centre(b, :) + 17;
             id = sub2ind(size(values), shape(a), shape(b), offset(1), offset(2));
             if isempty(values{id})
-                v = pecTile(geometry(members{a}, :), geometry(members{b}, :), k, eta);
+                v = pecTile(geometry(members{a}, :), geometry(members{b}, :), k, eta, false, reciprocalQuadrature());
                 assert(all(isfinite(v), 'all'), 'Nonfinite PEC impedance.');
                 % Bound the cache to 768 MiB. No dense matrix goes to disk.
                 while used + numel(v) > 48 * 2^20
