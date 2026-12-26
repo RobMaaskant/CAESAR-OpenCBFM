@@ -1,6 +1,8 @@
 #include "EMfunc.h"
 #include "OpenMoM.h"
 
+extern bool reciprocalQuadrature;
+
 RWG::RWG(const unsigned int n1, const unsigned int n2, const unsigned int n3, const unsigned int n4,
          const unsigned int Tp, const unsigned int Tm, NodeList &List, TriList &TList) {
     TPlus = Tp;
@@ -80,7 +82,7 @@ Matrix<Complex> operator*(const RWG &ObservationRWG, const RWG &SourceRWG) {
                             support(ObservationTriMinus, ObservationRWG[2])};
     const Support source[] = {support(SourceTriPlus, SourceRWG[0]),
                               support(SourceTriMinus, SourceRWG[2])};
-    const Reaction z = openMomEFIE(test, source, lm, ln, k, Omega * Mu / k, InfGND);
+    const Reaction z = openMomEFIE(test, source, lm, ln, k, Omega * Mu / k, InfGND, reciprocalQuadrature);
     Complex Zmn(z.re, z.im);
 
     // Surface impedance is local to the physical triangles and follows the EFIE reaction.

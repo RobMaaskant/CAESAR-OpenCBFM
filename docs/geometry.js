@@ -42,7 +42,7 @@ function geometryView(host, key) {
         'Detail from the full solution. All surrounding sites remain in the calculation.',
         loops ? '0.52 × 0.48 m loop with a feed on the lower rail.' : 'The 0.92 m driven strip sits below 0.84 and 0.78 m directors.'] : station ? [
         '16 crossed dipoles share one continuous 5 × 5 m screen. Adjacent tiles are separated by 15 cm.',
-        '48 continuous screens separated by 15 cm gaps. The first tile is driven. Use + for a closer look.',
+        '48 continuous screens separated by 15 cm gaps. The first tile is driven. Choose Fit for the entire station.',
         'One crossed dipole cropped from the full tile, with 1.25 m of screen. Feed heights are 432.5 and 442.5 mm.'] :
         vivaldi ? ['Three tapered slots on a 125 mm pitch. Only metal above the ground plane is shown. The mouths reach 350 mm above the ground plane.',
         'Seven groups of three elements on 500 mm tile centres. The infinite ground plane is implicit.',
@@ -66,7 +66,7 @@ function geometryView(host, key) {
     function preset(index) {
         mode = index;
         phase = 0;
-        zoom = 1;
+        zoom = station && mode === 1 ? 1.25 ** 2 : 1;
         yaw = vivaldi ? 1.28 : line ? 0.43 : -0.65;
         tilt = vivaldi ? 0.20 : station ? 0.48 : 0.53;
         if ((plate || slots || custom) && mode === 1) { yaw = 0; tilt = Math.PI/2; }
@@ -177,13 +177,15 @@ function geometryView(host, key) {
             inspectSurface(e);
             return;
         }
+        if (e.clientX === drag[0] && e.clientY === drag[1]) return;
+        stopSpin();
         rotate((e.clientX-drag[0])*.009,(e.clientY-drag[1])*.007);
         drag=[e.clientX,e.clientY];
     };
     canvas.onlostpointercapture=e=>{drag=null;draw();inspectSurface(e);};
     canvas.onkeydown=e=>{
         const arrows={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]};
-        if(arrows[e.key]) rotate(...arrows[e.key]);
+        if(arrows[e.key]) { stopSpin(); rotate(...arrows[e.key]); }
         else if(['+','=','-'].includes(e.key)) magnify(e.key==='-'?.8:1.25);
         else return;
         e.preventDefault();
@@ -191,6 +193,12 @@ function geometryView(host, key) {
     tools[0].onclick=()=>magnify(.8);
     tools[1].onclick=()=>magnify(1.25);
     tools[2].onclick=()=>preset(mode);
+    if (station) {
+        const fit = document.createElement('button');
+        fit.textContent = 'Fit';
+        fit.onclick = () => { preset(1); zoom = 1; refresh(); };
+        host.querySelector('.tools').append(fit);
+    }
     views.forEach((name,i)=>{
         const btn=document.createElement('button');
         btn.textContent=name;
@@ -229,7 +237,7 @@ function geometryView(host, key) {
     });
     spectrum.append(ramp);
     const probe = panel.querySelector('.probe');
-    const info = 'Peak '+model.peak.toPrecision(4)+' A/m · Pause or tap to sample';
+    const info = 'Peak '+model.peak.toPrecision(4)+' A/m · Pause to sample';
     probe.textContent = info;
     function inspectSurface(event) {
         if (!picked) return;
@@ -264,7 +272,8 @@ function geometryView(host, key) {
     }
     // Render only visible models. Respect reduced motion and pause on inspection.
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let auto = !motion.matches, visible = false, loop = 0, last = 0, phase = 0;
+    const requestedRotation = new URLSearchParams(location.search).get('rotate') === '1';
+    let auto = requestedRotation || !motion.matches, visible = false, loop = 0, last = 0, phase = 0;
     const spin = document.createElement('button');
     host.querySelector('.tools').prepend(spin);
     function tick(now) {
@@ -299,8 +308,7 @@ function geometryView(host, key) {
         if (auto) stopSpin();
         else { auto = true; syncSpin(); }
     };
-    canvas.addEventListener('pointerdown',stopSpin);
-    canvas.addEventListener('keydown',stopSpin);
+    canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') stopSpin(); });
     const observer = new IntersectionObserver(entries=>{
         visible = entries[0].isIntersecting;
         syncSpin();

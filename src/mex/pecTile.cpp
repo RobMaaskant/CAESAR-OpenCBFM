@@ -44,8 +44,8 @@ static std::vector<Basis> unpack(const mxArray *input) {
 }
 
 void mexFunction(int nlhs, mxArray **plhs, int nrhs, const mxArray **prhs) {
-    if (nlhs != 1 || (nrhs != 4 && nrhs != 5))
-        mexErrMsgIdAndTxt("OpenCBFM:args", "Expected Z = pecTile(test,source,k,eta[,ground]).");
+    if (nlhs != 1 || (nrhs < 4 || nrhs > 6))
+        mexErrMsgIdAndTxt("OpenCBFM:args", "Expected Z = pecTile(test,source,k,eta[,ground[,reciprocal]]).");
     for (int j = 0; j < 4; ++j) {
         auto a = prhs[j];
         if (!mxIsDouble(a) || mxIsSparse(a) || mxIsComplex(a) || mxIsEmpty(a) ||
@@ -57,9 +57,12 @@ void mexFunction(int nlhs, mxArray **plhs, int nrhs, const mxArray **prhs) {
             if (!std::isfinite(v[i]))
                 mexErrMsgIdAndTxt("OpenCBFM:finite", "Nonfinite input.");
     }
-    if (nrhs == 5 && !mxIsLogicalScalar(prhs[4]))
+    if (nrhs >= 5 && !mxIsLogicalScalar(prhs[4]))
         mexErrMsgIdAndTxt("OpenCBFM:ground", "Ground flag must be scalar logical.");
-    const int ground = nrhs == 5 && mxIsLogicalScalarTrue(prhs[4]);
+    if (nrhs == 6 && !mxIsLogicalScalar(prhs[5]))
+        mexErrMsgIdAndTxt("OpenCBFM:reciprocal", "Reciprocal flag must be scalar logical.");
+    const int reciprocal = nrhs == 6 && mxIsLogicalScalarTrue(prhs[5]);
+    const int ground = nrhs >= 5 && mxIsLogicalScalarTrue(prhs[4]);
     size_t m = mxGetM(prhs[0]), n = mxGetM(prhs[1]);
     double k = mxGetScalar(prhs[2]), eta = mxGetScalar(prhs[3]);
     plhs[0] = mxCreateDoubleMatrix(m, n, mxCOMPLEX);
@@ -72,7 +75,7 @@ void mexFunction(int nlhs, mxArray **plhs, int nrhs, const mxArray **prhs) {
             for (size_t j = t; j < n; j += nt) {
                 for (size_t i = 0; i < m; ++i) {
                     Reaction value =
-                        openMomEFIE(a[i].side, b[j].side, a[i].length, b[j].length, k, eta, ground);
+                        openMomEFIE(a[i].side, b[j].side, a[i].length, b[j].length, k, eta, ground, reciprocal);
                     z[i + j * m].real = value.re;
                     z[i + j * m].imag = value.im;
                 }

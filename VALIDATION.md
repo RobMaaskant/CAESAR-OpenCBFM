@@ -14,6 +14,10 @@ The repository includes saved arrays and plots for all seven cases. Run `check_r
 For the station, the 10,752-mode matrix differs by 4.74% from the largest retained basis. The last enrichment changes the matrix by 2.05% relative to the preceding solution. The [five-level study](validation/LOFAR-convergence.csv) uses one mesh. A direct station comparison and mesh convergence remain open. The slot geometry is a reconstruction. A connector comparison needs an appropriate feed model.
 
 
+## Weak radiation modes
+
+See [the dense loop study](validation/DENSE_LOOPS.md) for controlled integration tests and an independent field integral.
+
 ## Two large aperture studies
 
 Both use the EFIE at 150 MHz in free space above an infinite PEC ground plane. The examples apply a Gaussian voltage taper V = exp(−3(x²+y²)/a²) volts, where a is the maximum absolute site coordinate. All feed phases are zero. Current maps combine the unit-voltage solutions, with a single colour scale for the entire aperture.

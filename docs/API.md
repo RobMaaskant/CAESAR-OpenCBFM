@@ -19,7 +19,7 @@ The driver first solves radius 1 at the selected pitch. It stops before the larg
 
 Each examples folder has a data.mat with smallZ and directZ (small test), Z (full reduced model), xy (metres) and voltage (volts). Compute accepted power in watts from 0.5 * real(voltage' * (Z \ voltage)) using peak phasors. See the worked drivers for plotting and use check_release for saved-data verification.
 
-**Spacing matters.** A 17 × 17 loop lattice at 0.80 m pitch failed passivity with a minimum eigenvalue of −0.0000733 Ω, despite a 0.000945% small-array difference. A real basis also failed. The cause remains unresolved. Use the checked 1.50 m design for this exercise. Passing at one pitch does not establish accuracy at another.
+**Closely spaced loops.** Run `design_aperture('denseLoops', 8)` for the separately checked 0.80 m lattice. Rebuild with CompileAll first. The dense project uses reciprocal quadrature and real basis vectors. Changing pitch in the standard project alone does not select those settings. See [the full MoM and radiated-power tests](../validation/DENSE_LOOPS.md).
 
 ## Choose a template
 

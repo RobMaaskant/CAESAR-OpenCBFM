@@ -2,7 +2,7 @@ function [block, xy] = aperture_geometry(kind, radius)
     % Integer radius in lattice steps. All dimensions below are in metres.
     validateattributes(radius, {'double'}, {'integer', 'scalar', '>=', 1, '<=', 10});
     [x, y] = meshgrid(-radius:radius);
-    if strcmp(kind, 'loops')
+    if any(strcmp(kind, {'loops', 'denseLoops'}))
         % Horizontal rectangular loop. Split the bottom strip at the feed.
         polygons = [strip(-.22, 0, -.02, .02, .50, 1)
                     strip(0, .22, -.02, .02, .50, 2)
@@ -15,6 +15,7 @@ function [block, xy] = aperture_geometry(kind, radius)
         end
         keep = true(size(x));
         pitch = 1.50;
+        if strcmp(kind, 'denseLoops'), pitch = 0.80; end
     elseif strcmp(kind, 'directors')
         % Driven strip and two shorter parasitic strips along +z.
         polygons = [strip(-.46, 0, -.02, .02, .50, 1)
@@ -24,7 +25,7 @@ function [block, xy] = aperture_geometry(kind, radius)
         keep = x.^2 + y.^2 <= radius^2;
         pitch = 1.05;
     else
-        error('Choose loops or directors.');
+        error('Choose loops, denseLoops or directors.');
     end
     xy = pitch * [x(keep), y(keep)];
     block.Polygons = polygons;

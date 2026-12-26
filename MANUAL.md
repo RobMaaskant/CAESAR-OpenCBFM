@@ -20,7 +20,7 @@ cd ..
 
 ## Surface currents in 3D
 
-Open **docs/index.html** from the extracted directory. The first model shows the full 48-tile station at 170 MHz. Rotation pauses on inspection. Use Rotate to restart it. For new layouts see [the design interface](docs/API.md). Under Templates, select **Vivaldi tiles** or **Two levels** to switch between the two 1 GHz solutions. The seven-tile view opens first. Select **Mesh** to inspect the triangles.
+Open **docs/index.html** from the extracted directory. The first model shows the 48-tile station at 170 MHz with two steps of magnification. Use Fit to see the entire station. Zoom keeps the current rotation state. Dragging, tapping on a touchscreen or using the arrow keys pauses rotation. Use Rotate to restart it. For new layouts see [the design interface](docs/API.md). Under Templates, select **Vivaldi tiles** or **Two levels** to switch between the two 1 GHz solutions. The seven-tile view opens first. Select **Mesh** to inspect the triangles.
 
 The viewer uses the magnitude of the complex three-component surface current density at each triangle centroid, in A/m. It evaluates the norm as the square root of the sum of the three squared component magnitudes. Each triangle has one value. Colour shows 20 log₁₀(|J| / peak) with one peak across the entire model, including when zoomed into one tile. Changing the colour range clips the display at its lower limit without changing the sampled value. The readout shows the selected triangle's magnitude and relative level. It does not show phase or direction.
 

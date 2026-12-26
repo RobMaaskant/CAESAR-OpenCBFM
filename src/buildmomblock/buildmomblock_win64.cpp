@@ -4,6 +4,7 @@
 #include "BlockBatch.h"
 #include "EMfunc.h"
 #include <iostream>
+#include <cstring>
 #include <sstream>
 #include <time.h>
 #include "Complex.h"
@@ -23,9 +24,13 @@ const Complex j(Complex(0, 1));
 
 const double M_PI(3.141592653589793238462643);
 
+// Set once before launching the assembly threads.
+bool reciprocalQuadrature = false;
+
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        cerr << "Expected one MAT-file argument." << endl;
+    reciprocalQuadrature = argc == 3 && std::strcmp(argv[2], "--reciprocal") == 0;
+    if (argc != 2 && !reciprocalQuadrature) {
+        cerr << "Expected a MAT file and optional --reciprocal." << endl;
         return 2;
     } else {
         SimData EMSimData(argv[1]);

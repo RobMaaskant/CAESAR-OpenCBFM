@@ -86,6 +86,12 @@ function EM_Main(plots, elementCount)
     if custom
         [CBFM.Block, xy] = aperture_geometry(elementCount.kind, elementCount.radius);
         portCount = size(xy, 1);
+        % A dense array supports nearly nonradiating combinations of feeds.
+        % Resolve small radiation resistance before the reciprocal projection.
+        if strcmp(elementCount.kind, 'denseLoops')
+            Const.ReciprocalQuadrature = true;
+            CBFM.RealBasis = true;
+        end
         Const.FarField = false;
         Const.FreqVoltageGainPatterns = [];
     else

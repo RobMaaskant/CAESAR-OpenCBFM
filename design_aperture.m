@@ -1,6 +1,7 @@
 function [result, folder] = design_aperture(kind, radius)
     % DESIGN_APERTURE Validate a small copy before solving a finite aperture.
     %   design_aperture('loops', 8) gives 17 by 17 rectangular loops.
+    %   design_aperture('denseLoops', 8) uses 0.80 m pitch and reciprocal quadrature.
     %   design_aperture('directors', 9) gives 253 driven sites.
     [~, xy] = aperture_geometry(kind, radius);
     small = run_cbfm('HBA_CBFM', false, struct('kind', kind, 'radius', 1));

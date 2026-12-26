@@ -24,6 +24,10 @@ For every new element or layout, solve a small representative array with both CB
 Repeat the passivity and reciprocity checks on the full array. A small-array comparison cannot bound full-array error. Investigate failed checks before using the result. Test mesh refinement and basis sensitivity separately for design decisions.
 
 
+## Closely spaced loops
+
+The [0.80 m passivity test](validation/DENSE_LOOPS.md) compares a 289-port reduced model with direct MoM on all 16,184 current unknowns. It also checks power by integrating the radiation from a weakly radiating excitation. Run `check_release` to verify the stored results.
+
 ## Two large aperture studies
 
 Both use the EFIE at 150 MHz in free space above an infinite PEC ground plane. The examples apply a Gaussian voltage taper V = exp(−3(x²+y²)/a²) volts, where a is the maximum absolute site coordinate. All feed phases are zero. Current maps combine the unit-voltage solutions, with a single colour scale for the entire aperture.

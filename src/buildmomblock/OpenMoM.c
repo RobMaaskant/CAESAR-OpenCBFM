@@ -433,8 +433,34 @@ void ComputeSingularTerms(const double q1[], const double q2[], const double q3[
 
 // One pair of triangular supports. Combine the four sign cases of
 // OpenMoM fm_EJ_fn here so all cases use the same singularity extraction.
+// The radiation term sin(kR)/R is regular, including at R = 0.
+// Keep its quadrature identical across all separations. Mixing rules at
+// the near boundary can swamp the residual power of a weak array mode.
+static double radiationTerm(const Support *test, const Support *source, double lm, double ln,
+                            double k, double eta) {
+    double sum = 0.0;
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            double dot = 0.0, r2 = 0.0;
+            for (int d = 0; d < 3; ++d) {
+                double a = 0.0, b = 0.0;
+                for (int v = 0; v < 3; ++v) {
+                    a += QuadPoints7[i][v] * test->vertex[v][d];
+                    b += QuadPoints7[j][v] * source->vertex[v][d];
+                }
+                r2 += (a - b) * (a - b);
+                dot += (a - test->freeVertex[d]) * (b - source->freeVertex[d]);
+            }
+            double r = sqrt(r2);
+            double kernel = r == 0.0 ? k : sin(k * r) / r;
+            sum += w7[i] * w7[j] * (dot - 4.0 / (k * k)) * kernel;
+        }
+    }
+    return -k * eta * lm * ln * sum / (16.0 * M_PI);
+}
+
 static double complex integrate(const Support *test, const Support *source, double lm, double ln,
-                                double k, double eta) {
+                                double k, double eta, int reciprocal) {
     const double *q1m = test->vertex[0], *q2m = test->vertex[1], *q3m = test->vertex[2];
     const double *q1n = source->vertex[0], *q2n = source->vertex[1], *q3n = source->vertex[2];
     const double *p = test->freeVertex, *q = source->freeVertex;
@@ -450,7 +476,7 @@ static double complex integrate(const Support *test, const Support *source, doub
     const double wavelength = 2 * M_PI / k;
     // Keep potentially touching supports in the singular branch, even on coarse meshes.
     const double nearLimit = fmax(0.032 * wavelength, 1.001 * (test->radius + source->radius));
-    double plan[][4] = {{nearLimit, 256, 7, 3}, {0.30 * wavelength, 7, 7, 0}, {INFINITY, 3, 3, 0}};
+    double plan[][4] = {{nearLimit, 256, 7, 3}, {0.30 * wavelength, 7, 7, 0}, {INFINITY, reciprocal ? 7 : 3, reciprocal ? 7 : 3, 0}};
     IntSetting Settings = GetIntegrationSettings(R, plan, 3);
     double K1n[4], K2n[4][3], K4n[4][3];
     crossProduct(edge1, edge2, Normal);
@@ -505,11 +531,19 @@ static double complex integrate(const Support *test, const Support *source, doub
                      (Gtemp1 + Gtemp2 / (4.0 * M_PI * Area));
         }
     }
+    // The singularity extraction uses different rules on test and source.
+    // Average the two ordered reactions before projection. For nonsingular
+    // pairs the identical rules already give transpose symmetry to roundoff.
+    if (reciprocal && Settings.NumTerms) {
+        double complex reverse = integrate(source, test, ln, lm, k, eta, 0);
+        return radiationTerm(test, source, lm, ln, k, eta) +
+               I * (0.5 * (cimag(MatEl) + cimag(reverse)));
+    }
     return MatEl;
 }
 
 Reaction openMomEFIE(const Support test[2], const Support source[2], double lm, double ln, double k,
-                     double eta, int ground) {
+                     double eta, int ground, int reciprocal) {
     double complex value = 0;
     for (int n = 0; n < 2; ++n) {
         if (ground && source[n].centre[2] < 0)
@@ -526,9 +560,9 @@ Reaction openMomEFIE(const Support test[2], const Support source[2], double lm, 
         for (int m = 0; m < 2; ++m) {
             if (ground && test[m].centre[2] < 0)
                 continue;
-            double complex term = integrate(&test[m], &source[n], lm, ln, k, eta);
+            double complex term = integrate(&test[m], &source[n], lm, ln, k, eta, reciprocal);
             if (ground)
-                term -= integrate(&test[m], &image, lm, ln, k, eta);
+                term -= integrate(&test[m], &image, lm, ln, k, eta, reciprocal);
             value += m == n ? term : -term;
         }
     }

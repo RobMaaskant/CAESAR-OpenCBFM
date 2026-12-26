@@ -50,14 +50,14 @@
 <section id="projects"><small>02 &nbsp; / &nbsp; AI-assisted projects</small>
 <h2>Validate small. Then scale up.</h2>
 <p>First compare the complete impedance matrix of a small array with direct MoM on the same mesh. Keep the element, feeds, spacing and solver settings fixed as you scale up. Check reciprocity and passivity again on the full array. These tests cannot establish mesh convergence or the full-array error.</p>
-<p>For example, the 0.80 m loop lattice matched small-array MoM within 0.001% but failed the full passivity test. The loop project below uses a separately tested 1.50 m pitch.</p>
+<p><b>Can a 289-port array pass the small-array test and still fail at full size?</b> At 0.80 m pitch, some loop currents nearly cancel in the far field. We compared the port matrix with a 16,184-unknown direct MoM solve and compared accepted power with an independent radiation integral. <a class="link" href="#dense">See the dense loop test ↓</a></p>
 <div id="designs"></div><div class="experiment"><div>
 <h3 id="question"></h3><blockquote id="brief"></blockquote><button id="copyBrief">Copy project prompt</button><small id="briefStatus" role="status"></small>
 <p id="finding"></p><p id="checks"></p><code id="call"></code>
 <a class="link" id="report">PDF report ↗</a><a class="link" id="driver">MATLAB driver ↗</a><a class="link" id="mat">Matrices ↓</a>
 </div><div><div class="three" id="design"></div><figcaption id="designCredit">Credits: ASTRON, LOFAR project · Crossed-dipole geometry</figcaption></div></div></section>
 <section id="validation">
-<small>03 &nbsp; / &nbsp; Validation &nbsp; · &nbsp; 26 December 2026</small>
+<small>03 &nbsp; / &nbsp; Validation</small>
 <h2>How close is the reduced solution to direct MoM?</h2>
 <p>For seven Vivaldi tiles, compare the same 21 port excitations on the same mesh. The 105-mode model predicts impedance more accurately than the sampled electric field. Enriching the first basis to 875 modes and then reducing it to 532 retains most of the field accuracy.</p>
 <div class="times"><table class="accuracy"><caption>Relative norm of the complex difference from direct MoM at 1 GHz</caption>
@@ -70,6 +70,12 @@
 <a class="link" href="../validation/EMBRACE-comparison.csv">Download the comparison ↓</a>
 <h3>What can we check on larger arrays?</h3>
 <p>For the 112-slot array, integrated radiation differs from accepted power by 0.00374%. For the 768-element station, power is nonnegative for every port excitation at 170 MHz. Its impedance matrix still differs by 4.74% from the largest tested basis. No direct full-station reference is available.</p>
+<h3 id="dense">289 loops at 0.80 m pitch</h3>
+<p>At 150 MHz, the 8,670-mode model differs from full MoM by <b>0.0000958%</b> in the complex impedance matrix. Both pass the port power test. A weakly radiating excitation gives 1.102795 µW at the ports and 1.102794 µW by independent field integration. For the weakest excitation the values are 4.47 and 4.21 pW. Treat such small powers with caution.</p>
+<code>[result, folder] = design_aperture('denseLoops', 8);</code>
+<a class="link" href="loop-validation.pdf">Passivity study ↗</a>
+<a class="link" href="../validation/DENSE_LOOPS.md">Reproduce the test ↗</a>
+<a class="link" href="../validation/dense_loops.mat">Port matrices ↓</a>
 <h3>How long does each case take?</h3>
 <div class="times"><table>
 <caption>Computation time per simulation (hours, minutes, seconds)</caption>

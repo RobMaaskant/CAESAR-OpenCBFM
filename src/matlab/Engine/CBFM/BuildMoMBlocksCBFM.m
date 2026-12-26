@@ -143,7 +143,7 @@ function [packed, blocks] = BuildMoMBlocksCBFM(Const, FreqCount, UseSymmetryRedu
     clear Geom Mesh basis indexBlocks BlkDiagCBFs;
     BlockPlan.Indices = {};
     cd(work);
-    runNative('buildmomblock', 'SimData.mat');
+    runNative('buildmomblock', 'SimData.mat', Const);
     if ~isempty(buffer)
         blocks = readBlockBuffer(buffer, BlockPlan);
     end

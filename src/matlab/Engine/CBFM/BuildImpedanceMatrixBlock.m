@@ -44,8 +44,9 @@ function [ZBlock, ZIBC] = ...
         omega = 2 * pi * Freq;
         k = omega * sqrt(mu * epsMedium);
         rows = pecSupport(Nodes, Tris, RWGs);
+        reciprocal = isfield(Const, 'ReciprocalQuadrature') && Const.ReciprocalQuadrature;
         ZBlock = pecTile(rows(ObservationRWGs, :), rows(SourceRWGs, :), ...
-                         k, omega * mu / k, logical(InfGND));
+                         k, omega * mu / k, logical(InfGND), reciprocal);
         assert(all(isfinite(ZBlock), 'all'), 'Nonfinite PEC impedance.');
         cd(Const.ProjectPath);
         return
@@ -69,7 +70,7 @@ function [ZBlock, ZIBC] = ...
         result = stationCheckpoint('assembly', pwd);
     end
     if strcmp(result, 'Z1.mat')
-        runNative('buildmomblock', 'SimData.mat');
+        runNative('buildmomblock', 'SimData.mat', Const);
     end
     load(result, 'ZBlock');
     assert(isequal(size(ZBlock), [numel(ObservationRWGs), numel(SourceRWGs)]), ...

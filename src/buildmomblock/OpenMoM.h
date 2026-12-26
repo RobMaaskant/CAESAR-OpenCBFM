@@ -18,7 +18,7 @@ typedef struct {
 } Reaction;
 
 Reaction openMomEFIE(const Support test[2], const Support source[2], double lm, double ln, double k,
-                     double eta, int ground);
+                     double eta, int ground, int reciprocal);
 
 #ifdef __cplusplus
 }

@@ -34,6 +34,7 @@ function check_release(fresh)
     test_cbfm;
     cd(fullfile(root, 'validation'));
     check_validation;
+    check_dense_loops;
     if ~fresh
         return
     end
