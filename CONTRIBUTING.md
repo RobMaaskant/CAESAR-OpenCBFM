@@ -6,4 +6,6 @@ Keep original inputs and archived references intact. Explain the origin and redi
 
 For a website change, regenerate the station data with `python tools/station.py` when needed. Open `docs/index.html` from the repository root in a browser and inspect the plots on both wide and narrow screens. Keep the validation directory beside docs. The offline page loads its assets locally.
 
+The surface-current layer uses the same centroid reconstruction as export_cbfm_figures.m. Regenerate mesh coordinates and triangle magnitudes together when any solved inputs change. See [display conventions](MANUAL.md#surface-currents-in-3d).
+
 For geometry changes, check the exported mesh against the solved project. Document the source of each model and the quantity represented by its colours.

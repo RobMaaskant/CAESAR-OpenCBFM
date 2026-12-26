@@ -8,9 +8,9 @@ Compute mutual coupling, surface currents and radiation patterns for finite arra
 
 | One tile • 16 crossed dipoles | Full station • 768 dual-polarized sites |
 |---|---|
-| ![Sixteen crossed dipoles over a finite screen](docs/station-tile.png) | ![Larger feed magnitude per antenna on the station layout](docs/station-levels.png) |
+| ![Surface current magnitude on the driven tile and its continuous screen](docs/station-tile.png) | ![Surface current magnitude on the 48 finite screens and crossed dipoles](docs/station-levels.png) |
 
-**Explore without MATLAB.** Download and extract the ZIP, then open **docs/index.html** in a browser. Rotate the 3D geometry, switch between the full station, one tile and one element, and toggle the mesh or port levels. The station colours show feed-current magnitude per site. The experiment tabs also include current distributions, impedance plots and radiation patterns.
+**Explore without MATLAB.** Download and extract the ZIP, then open **docs/index.html** in a browser. Rotate the model and switch between the full station, one tile and one element. **Surface current** shows the computed current magnitude on the metal. Point or tap to read A/m. **Port levels** shows feed magnitudes per site. See [the display conventions](MANUAL.md#surface-currents-in-3d). The experiment tabs also include current distributions, impedance plots and radiation patterns.
 
 ## Run your first simulation
 

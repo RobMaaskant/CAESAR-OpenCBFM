@@ -103,7 +103,7 @@ chooser('choices', cases.map(c => c[1]), i => {
     byId('result').textContent = result;
     byId('command').textContent = key === 'HBA_CBFM' ? '[Z, folder] = first_array(7);' : "folder = run_cbfm('" + key + "', true);";
     byId('guide').href = 'OpenCBFM-EM-Guide.pdf#page=' + page;
-    chooser('plots', ['3D geometry', ...plots.map(p => labels[p])], index => {
+    chooser('plots', ['3D currents', ...plots.map(p => labels[p])], index => {
         const model = byId('model');
         model.hidden = index !== 0;
         byId('zoom').hidden = index === 0;

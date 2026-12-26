@@ -7,21 +7,44 @@ function geometryView(host, key) {
     const vivaldi = ['CBFMethod', 'MLCBFM', 'PerturbedInfArray'].includes(key);
     const plate = key === 'SquarePlate';
     const slots = key === 'TSA112';
-    const {v, t} = meshes[key];
+    const model = meshes[key];
+    const {v, t, cells} = model;
+    // The exported values are magnitudes of complex centroid currents in A/m.
+    if (!model.J) {
+        const bytes = Uint8Array.from(atob(model.amps), c => c.charCodeAt(0));
+        model.J = new Float32Array(bytes.buffer);
+        model.peak = model.J.reduce((max,x) => Math.max(max,x),0);
+    }
+    const J = model.J;
+    const drive = station ? '170 MHz · 1 V on odd ports 1–31 of the first tile' :
+        slots ? '1 GHz · slot 29 driven, other gaps matched to 50 Ω' :
+        plate ? '300 MHz · plane wave, reduced solution' :
+        line ? '150 MHz · first voltage drive, 11 sites' :
+        key === 'PerturbedInfArray' ? '1 GHz · centre tile repeated at broadside' :
+        '1 GHz · first voltage drive, 21 ports';
+    let range = model.span;
+    const levels = new Uint8Array(J.length);
+    function rescale() {
+        for (let i=0; i<J.length; i++) {
+            const db = 20*Math.log10(J[i]/model.peak);
+            levels[i] = Math.floor(256*Math.max(0, Math.min(.999999,1+db/range)));
+        }
+    }
+    rescale();
     const views = station ? ['16-element tile', 'Full station', 'One element'] :
         vivaldi ? ['Three-element tile', 'Seven tiles', 'One element'] :
         line ? ['Centre sites', 'All 11 sites', 'One element'] : ['Oblique', 'Top'];
     const notes = station ? [
-        'One 5 × 5 m screen with 16 crossed dipoles at 1.25 m pitch. Gold and turquoise distinguish the two polarizations.',
-        '48 finite screens, 768 crossed dipoles and 1,536 ports. The first 16 elements form the driven tile. Use + for a closer look.',
-        'One crossed dipole and its 1.25 m screen cell. Feed heights are 432.5 and 442.5 mm.'] :
+        '16 crossed dipoles share one continuous 5 × 5 m screen. Adjacent tiles are separated by 15 cm.',
+        '48 continuous screens separated by 15 cm gaps. The first tile is driven. Use + for a closer look.',
+        'One crossed dipole cropped from the full tile, with 1.25 m of screen. Feed heights are 432.5 and 442.5 mm.'] :
         vivaldi ? ['Three tapered slots on a 125 mm pitch. Only metal above the ground plane is shown. The mouths reach 350 mm above the ground plane.',
         'Seven groups of three elements on 500 mm tile centres. The infinite ground plane is implicit.',
         'Centre element cut from the connected sheet. Zoom to inspect the tapered slot and feed cavity.'] :
         line ? ['Three central sites at 0.8 m pitch, with two feeds at each site.',
         'Eleven sites above an implicit infinite ground plane, with the centre site first in the port ordering.',
         'Crossed dipole at the origin. Feed heights are 447.5 and 457.5 mm.'] :
-        [plate ? 'One metre square conducting plate. The lines show the triangular mesh.' :
+        [plate ? 'One metre square conducting plate. Toggle Mesh to see the triangles.' :
         '112 interconnected tapered slots. The two orientations share a conducting ground sheet.'];
     host.innerHTML = '<div class="viewButtons"></div><canvas tabindex="0" aria-label="Rotate the antenna geometry with the arrow keys. Use plus and minus to zoom."></canvas>' +
         '<div class="tools"><span>Drag to rotate</span><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Reset</button></div><p class="caption"></p>';
@@ -30,7 +53,8 @@ function geometryView(host, key) {
     const choices = host.querySelector('.viewButtons');
     const tools = host.querySelectorAll('.tools button');
     const xyz = new Float32Array(3*v.length);
-    let wire = false, current = false;
+    let wire = false, current = false, surface = true;
+    let picked = null, tile = 0;
     let mode = 0, yaw, tilt, zoom, faces, offsets, centre, span, drag, frame;
     function preset(index) {
         mode = index;
@@ -40,13 +64,18 @@ function geometryView(host, key) {
         if ((plate || slots) && mode === 1) { yaw = 0; tilt = Math.PI/2; }
         if (station && mode === 1) tilt = 0.66;
         if (station && mode === 2) tilt = 0.32;
-        offsets = station ? elements.slice(0,[16,768,1][mode]) : [[0,0]];
+        offsets = station ? elements.slice(mode===1 ? 0 : tile*16, mode===1 ? 768 : tile*16+(mode===2 ? 1 : 16)) : [[0,0]];
         centre = station ? [[2.575,2.575,.21],[0,0,.2],[.7,.7,.24]][mode] :
             slots ? [.53125,.46875,.15] : [0,0,plate ? 0 : line ? .33 : .17];
+        if (station && mode !== 1) {
+            const group = elements.slice(tile*16,tile*16+16);
+            for (let j=0; j<2; j++) centre[j] = mode===0 ? (group[0][j]+group[15][j])/2 : group[0][j];
+        }
         span = station ? [7.6,58,1.96][mode] : vivaldi ? [.60,3.55,.59][mode] :
             line ? [2.65,9.25,1.17][mode] : slots ? 1.66 : 1.58;
         faces = [];
-        for (const [a,b,c] of t) {
+        for (let index=0; index<t.length; index++) {
+            const [a,b,c] = t[index];
             const x = (v[a][0]+v[b][0]+v[c][0])/3;
             const y = (v[a][1]+v[b][1]+v[c][1])/3;
             const ground = v[a][2] === 0 && v[b][2] === 0 && v[c][2] === 0;
@@ -58,18 +87,21 @@ function geometryView(host, key) {
             else if (vivaldi) col = Math.round(y/.5) % 2 ? 1 : 0;
             else if (slots) col = Math.abs(v[a][0]-v[b][0]) > Math.abs(v[a][1]-v[b][1]) ? 0 : 1;
             else if (!plate) col = Math.abs(y) > .00001 ? 1 : 0;
-            faces.push([a*3,b*3,c*3,col]);
+            faces.push([a*3,b*3,c*3,col,index]);
         }
         [...choices.children].forEach((el,i) => el.setAttribute('aria-pressed',mode===i));
         host.querySelector('.caption').textContent = notes[mode] || notes[0];
+        if (station) tileControl.hidden = mode === 1;
         draw();
     }
     function draw() {
+        if (surface) probe.textContent = info;
         const w = canvas.width = drag ? 640 : 1320;
         const h = canvas.height = w * 0.69 | 0;
         const image = ctx.createImageData(w,h);
         const pixels = new Uint32Array(image.data.buffer);
         const depth = new Float32Array(w*h).fill(-Infinity);
+        picked = surface && !drag ? new Int32Array(w*h).fill(-1) : null;
         const cs = Math.cos(yaw), sn = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
         const s = w * zoom / span;
         for (let i=0; i<v.length; i++) {
@@ -83,7 +115,9 @@ function geometryView(host, key) {
             const x=offsets[k][0]-centre[0], y=offsets[k][1]-centre[1];
             const ox=w/2+s*(cs*x+sn*y), oy=h/2-s*st*(cs*y-sn*x), oz=s*ct*(sn*x-cs*y);
             if (station && (ox < -s || ox>w+s || oy< -s || oy>h+s)) continue;
-            for (let n=0;n<faces.length;n++) {
+            const site = mode===1 ? k : tile*16+k;
+            const [first,end,start] = station ? cells[site] : [0,faces.length,0];
+            for (let n=first;n<end;n++) {
                 const f=faces[n], a=f[0], b=f[1], c=f[2];
                 const ax=xyz[a]+ox, ay=xyz[a+1]+oy, az=xyz[a+2]+oz;
                 const bx=xyz[b]+ox, by=xyz[b+1]+oy, bz=xyz[b+2]+oz;
@@ -98,10 +132,11 @@ function geometryView(host, key) {
                 const ny=(bz-az)*(cx-ax)-(bx-ax)*(cz-az);
                 let light=.64+.36*Math.abs((-.38*nx-.58*ny+.72*det)/Math.sqrt(nx*nx+ny*ny+det*det));
                 const screen=f[3]===2;
-                const rgb = screen && current ? heat : screen ? (station && mode===1 && k<16 ? [89,138,178] : [42,91,125]) :
+                const sample = station ? start+n-first : f[4];
+                const rgb = surface ? turbo[levels[sample]] : screen && current ? heat : screen ? (station && mode===1 && k<16 ? [89,138,178] : [42,91,125]) :
                     f[3]===1 || plate ? [68,240,222] : [255,187,78];
-                if (current && screen) light = 1;
-                const mesh = wire || plate || (screen && !slots && mode===2);
+                if (surface || (current && screen)) light = 1;
+                const mesh = wire;
                 for (let j=top;j<=bottom;j++) {
                     let u=du*(left-ax)+(ax-cx)*(j-ay)/det;
                     let q=dv*(left-ax)+(bx-ax)*(j-ay)/det;
@@ -112,11 +147,7 @@ function geometryView(host, key) {
                         depth[at]=z;
                         let shade=light;
                         if(mesh && Math.min(u,q,1-u-q)<.027) shade*=.48;
-                        if(screen && station) {
-                            const edge=Math.max(Math.abs(v[a/3][0]+u*(v[b/3][0]-v[a/3][0])+q*(v[c/3][0]-v[a/3][0])),
-                                Math.abs(v[a/3][1]+u*(v[b/3][1]-v[a/3][1])+q*(v[c/3][1]-v[a/3][1])));
-                            if(edge>.625-Math.min(.025,1.6/s)) shade*=.45;
-                        }
+                        if (picked) picked[at] = sample;
                         pixels[at]=0xff000000 | (rgb[2]*shade<<16) | (rgb[1]*shade<<8) | (rgb[0]*shade|0);
                     }
                 }
@@ -142,11 +173,14 @@ function geometryView(host, key) {
         drag=[e.clientX,e.clientY];
     };
     canvas.onpointermove=e=>{
-        if(!drag) return;
+        if (!drag) {
+            inspectSurface(e);
+            return;
+        }
         rotate((e.clientX-drag[0])*.009,(e.clientY-drag[1])*.007);
         drag=[e.clientX,e.clientY];
     };
-    canvas.onlostpointercapture=()=>{drag=null;refresh();};
+    canvas.onlostpointercapture=e=>{drag=null;draw();inspectSurface(e);};
     canvas.onkeydown=e=>{
         const arrows={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]};
         if(arrows[e.key]) rotate(...arrows[e.key]);
@@ -175,13 +209,82 @@ function geometryView(host, key) {
         };
         host.querySelector('.tools').append(button);
     }
-    if (!plate) toggle('Mesh', on => { wire = on; });
-    if (station) {
-        const legend = document.createElement('div');
-        legend.hidden = true;
-        legend.innerHTML = '<div class="legend"><span>−80</span><i></i><span>0 dB</span></div><p class="caption">Screen colour encodes the larger feed current per site relative to the station peak. It does not show ground surface current.</p>';
-        host.append(legend);
-        toggle('Port levels', on => { current = on; legend.hidden = !on; });
+    toggle('Mesh', on => { wire = on; });
+    const modes = document.createElement('div');
+    modes.className = 'layers';
+    host.prepend(modes);
+    const panel = document.createElement('div');
+    panel.className = 'surfaceScale';
+    panel.innerHTML = '<div class="scaleRow"><b>Surface |J|</b><label>Range <select aria-label="Surface current range"></select></label></div>' +
+        '<div class="spectrum"></div><div class="scaleRow ticks"></div>' +
+        '<p class="probe"></p><p class="drive"></p>';
+    host.querySelector('.tools').after(panel);
+    panel.querySelector('.drive').textContent = drive;
+    const spectrum = panel.querySelector('.spectrum');
+    // Build the same 256-entry MATLAB Turbo scale with no inline style or network calls.
+    const ramp = document.createElement('canvas');
+    ramp.width = 256;
+    ramp.height = 1;
+    const gradient = ramp.getContext('2d');
+    turbo.forEach((rgb,i)=>{
+        gradient.fillStyle = 'rgb('+rgb.join(',')+')';
+        gradient.fillRect(i,0,1,1);
+    });
+    spectrum.append(ramp);
+    const probe = panel.querySelector('.probe');
+    const info = 'Peak '+model.peak.toPrecision(4)+' A/m · Point or tap to sample';
+    probe.textContent = info;
+    function inspectSurface(event) {
+        if (!picked) return;
+        const bounds = canvas.getBoundingClientRect();
+        const i = Math.floor((event.clientX-bounds.left)*canvas.width/bounds.width);
+        const j = Math.floor((event.clientY-bounds.top)*canvas.height/bounds.height);
+        const value = J[picked[j*canvas.width+i]];
+        probe.textContent = value === undefined ? info :
+            value.toPrecision(4)+' A/m  ·  '+(value ? (20*Math.log10(value/model.peak)).toFixed(2) : '−∞')+' dB rel. peak';
     }
+    const selector = panel.querySelector('select');
+    for (const d of [40,60,65,75,90,120,140]) selector.add(new Option(d+' dB',d,false,d===range));
+    function ticks() {
+        panel.querySelector('.ticks').innerHTML = [1,.75,.5,.25,0].map(x=>
+            '<span>'+(x ? '−'+(x*range) : '0 dB')+'</span>').join('');
+    }
+    ticks();
+    selector.onchange=()=>{
+        range=Number(selector.value);
+        rescale();
+        ticks();
+        draw();
+    };
+    const portLegend = document.createElement('div');
+    portLegend.innerHTML = '<div class="legend"><span>−80</span><i></i><span>0 dB</span></div><p class="caption">Screen colour represents the larger feed current per site relative to the station peak. Select Surface current for the actual metal currents.</p>';
+    portLegend.hidden = true;
+    if (station) panel.after(portLegend);
+    const tileControl = document.createElement('label');
+    if (station) {
+        tileControl.textContent = 'Tile ';
+        const select = document.createElement('select');
+        for (let i=0;i<48;i++) select.add(new Option(i===0 ? '1 · driven' : i+1,i));
+        select.onchange=()=>{tile=Number(select.value);preset(mode);};
+        tileControl.append(select);
+        choices.after(tileControl);
+    }
+    const names = ['Surface current','Geometry'];
+    if (station) names.push('Port levels');
+    names.forEach((label,i)=>{
+        const btn = document.createElement('button');
+        btn.textContent = label;
+        btn.setAttribute('aria-pressed',i===0);
+        btn.onclick=()=>{
+            for (const other of modes.children) other.setAttribute('aria-pressed',other===btn);
+            surface=i===0;
+            current=i===2;
+            panel.hidden=!surface;
+            portLegend.hidden=!current;
+            probe.textContent=info;
+            draw();
+        };
+        modes.append(btn);
+    });
     preset(0);
 }

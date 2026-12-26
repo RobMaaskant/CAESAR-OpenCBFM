@@ -18,6 +18,28 @@ check_vivaldi      % angular field error for the two-level reduction
 cd ..
 ~~~
 
+## Surface currents in 3D
+
+Open **docs/index.html** from the extracted directory. The first model shows the driven station tile at 170 MHz. Under Experiments, select **Vivaldi tiles** or **Two levels** to switch between the two 1 GHz solutions. Choose **Seven tiles** for the complete line. Select **Mesh** to inspect the triangles.
+
+The viewer uses the magnitude of the complex three-component surface current density at each triangle centroid, in A/m. It evaluates the norm as the square root of the sum of the three squared component magnitudes. Each triangle has one value. Colour shows 20 log₁₀(|J| / peak) with one peak across the entire model, including when zoomed into one tile. Changing the colour range clips the display at its lower limit without changing the sampled value. The readout shows the selected triangle's magnitude and relative level. It does not show phase or direction.
+
+| Example | Excitation shown | Peak current density (A/m) |
+|---|---|---:|
+| Radio telescope | First polarization of all 16 sites in tile 1 at 1 V, ports 1, 3, …, 31 | 1.6256 |
+| Single-level Vivaldi | First unit voltage drive of 21 | 7.9140 |
+| Two-level Vivaldi | First unit voltage drive of 21 | 7.9154 |
+| Finite images | First of three drives on the centre tile, repeated at broadside | 7.9630 |
+| Dipole line | First unit voltage drive of 22 | 1.4167 |
+| Square plate | Plane wave, reduced solution | 0.02320 |
+| Connected slots | Slot 29 with the remaining feeds matched to 50 Ω | 10.6053 |
+
+**Station geometry.** All 16 sites in each tile share one conducting 5 × 5 m screen. There are 48 separate screens and 15 cm gaps between adjacent tiles. The mesh contains 281,856 ground triangles with 1,200 m² of total area and 960 m of exterior boundary. No internal slot edges were found. The one-element view crops the screen for inspection. Selecting another tile changes only the view, leaving the excitation on tile 1.
+
+**Distinguish the layers.** Surface current includes the dipoles and the finite ground screens. Geometry shows metal without a field overlay. Port levels colours each station site by the larger of its two feed-current magnitudes in amperes. For models with an ideal infinite ground plane, the plane itself is implicit.
+
+**Numerical source.** The reconstruction uses GetCurCentroids and the same drive, ground exclusion and basis expansion as [the MATLAB figure exporter](export_cbfm_figures.m). The connected-slot model uses J from TSA112-results.mat. The station retains all 539,904 triangle samples with nine mesh templates and separate magnitudes per site. The finite-image example repeats the 1,422-face tile at the specified offsets. The web data stores magnitudes in single precision and rounds coordinates to 0.1 micrometres. For new input parameters, run the solver and use its outputs for analysis. The website displays the supplied runs.
+
 ## Build and run
 
 The tested configuration is 64-bit Windows, MATLAB R2026b Update 1 and the MATLAB MinGW-w64 C/C++ compiler add-on. Use a writable local folder. Install the add-on and select MinGW-w64 with `mex -setup C++` if needed. From the OpenCBFM folder, run

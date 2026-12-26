@@ -4,7 +4,7 @@
 
 ## 1. Explore before compiling
 
-Extract the entire ZIP into a writable local folder. Open **docs/index.html** directly in a browser. Choose *Radio telescope → 3D geometry → One element* to see both polarizations. Choose *Vivaldi tiles → Seven tiles* to see the repeated structure. Drag to rotate, use + and − to zoom, or focus the canvas and use the arrow keys. The mesh view shows the triangulation used for visualization. The coloured station map encodes the larger of the two feed-current magnitudes at each site.
+Extract the entire ZIP into a writable local folder. Open **docs/index.html** directly in a browser. Choose *Radio telescope → 3D currents → One element* to see both polarizations. Choose *Vivaldi tiles → Seven tiles* to see the repeated structure. Drag to rotate, use + and − to zoom, or focus the canvas and use the arrow keys. Choose **Surface current** to inspect the solved current density on the conductors. Point or tap on a triangle to read A/m and dB relative to the model peak. Change the range to 120 dB to reveal weaker induced currents on distant screens. **Geometry** removes the current colours. **Port levels** shows the larger of the two feed-current magnitudes at each station site.
 
 With MATLAB alone, set Current Folder to the directory containing [first_array.m](first_array.m) and [CompileAll.m](CompileAll.m). Run `check_release` to check the saved data. For an angular comparison without a new solve, run
 
