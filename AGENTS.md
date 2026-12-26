@@ -1,0 +1,16 @@
+# Working with CAESAR OpenCBFM
+
+Read START_HERE.md, MANUAL.md and VALIDATION.md. Keep this review private. Work locally and respect the user's sharing instructions. Avoid uploading code, arrays or reports to other services.
+
+## Trace the numerical path
+
+- Start at run_cbfm.m. Resolve the requested case under Projects/. Follow the geometry, block ownership, translations, port indices, units and frequency through src/matlab/.
+- Inspect src/matlab/Engine/CBFM/ for basis construction. The native kernel under src/buildmomblock/ supplies PEC EFIE interactions. Preserve sign, transpose and normalization conventions. Check shared edges and junctions before reusing a repeated block.
+- Keep solver changes separate from new projects. Retain the supplied inputs, saved validation data, figures and notices. Write new results under runs/. Document any change to the mesh, feed model, truncation, ACA tolerance or symmetry assumptions.
+- Use four spaces, descriptive identifiers and comments about physics or numerical choices. Follow miss_hit.cfg and .clang-format. Omit personal histories, machine paths and names in code. Preserve scholarly citations and license notices.
+
+## Test and report
+
+Run check_release first. For native edits rebuild and run check_release(true). Select a targeted solve for changed physics. Ask before running the full suite or resuming a costly station job. Compare the actual affected observable with a reference and state the norm, reference denominator and units. Include basis or mesh sensitivity where relevant. Check port passivity and power balance for driven arrays. Respect the scope of each reference in VALIDATION.md.
+
+Deliver the runnable driver, source changes, input parameters, commands, plots with labels and a short PDF when requested. Record the actual agent/model if known, MATLAB version, compiler, machine, revision, runtime and limitations. Identify saved versus newly computed results. Never invent measurements, software versions or successful checks.

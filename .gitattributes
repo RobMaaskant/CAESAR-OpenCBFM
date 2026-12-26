@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.mat binary
+*.3dt binary
+*.png binary
+*.pdf binary
+*.csv -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+*.log text
+src/buildmomblock/OpenMoM-LICENSE.txt -text whitespace=cr-at-eol

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>CAESAR OpenCBFM · Large antenna arrays</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="station.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a class="brand" href="#">CAESAR <b>OpenCBFM</b></a><nav><a href="#lab">Experiments</a><a href="#start">Get started</a><a href="OpenCBFM-EM-Guide.pdf">Guide ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><small>Computational electromagnetics &nbsp; / &nbsp; Private preview</small>
+<h1>Large arrays.<br><em>Fewer unknowns.</em></h1>
+<p>Explore how 768 antenna elements interact above finite ground screens. The characteristic basis function method represents 683,904 current coefficients with 10,752 modes in this radio telescope model.</p>
+<a class="cta" href="#lab">Try a research prompt ↓</a> <a class="link" href="#start">Run in MATLAB</a></div>
+<figure><div class="top"><small>Port currents &nbsp; / &nbsp; 170 MHz</small><button id="view">Top view</button></div>
+<svg id="map" viewBox="-330 -222 660 444" role="img" aria-label="Magnitude of the larger port current at each antenna, with the driven tile near the centre"></svg>
+<div class="legend"><span>−80</span><i></i><span>0 dB</span></div>
+<figcaption>Peak of each feed pair relative to the station peak. Select an element to inspect both currents.</figcaption>
+<div class="read"><input type="range" min="1" max="768" value="1" id="pick" aria-label="Element number"><output id="details" for="pick"></output></div></figure>
+</section>
+<section id="lab">
+<small>01 &nbsp; / &nbsp; Research prompts</small>
+<h2>What would you like to test?</h2>
+<p>Give one of these prompts to a coding agent with the repository open. Each experiment starts with a reference case. The figures show the saved baseline.</p>
+<div id="choices"></div>
+<div class="experiment">
+<div><small id="case"></small><h3 id="title"></h3><blockquote id="prompt"></blockquote>
+<button id="copy">Copy prompt</button><small id="info" role="status"></small>
+<hr><small>Reference result</small><p id="result"></p>
+<code id="command"></code><a class="link" id="guide">Read the analysis ↗</a></div>
+<div><div id="plots"></div><a id="zoom" target="_blank" rel="noopener"><img id="plot" alt=""></a><p class="note">Select the figure for full resolution.</p></div>
+</div></section>
+<section id="start"><small>02 &nbsp; / &nbsp; Get started</small>
+<h2>From the archive to a first solve</h2>
+<div class="steps"><article><b>1 &nbsp; Open the repository</b><p>Sign in with repository access, download the ZIP and extract it to a writable folder. Open that folder in MATLAB.</p><a class="link" href="https://github.com/RobMaaskant/CAESAR-OpenCBFM/archive/refs/heads/main.zip">Download private ZIP ↗</a></article>
+<article><b>2 &nbsp; Check the saved data</b><p>Run the component tests and check all seven saved results. No native build is needed for this step.</p><code>check_release</code></article>
+<article><b>3 &nbsp; Rebuild and compare</b><p>On 64-bit Windows with MATLAB R2026b Update 1 and the MinGW-w64 compiler add-on, rebuild and solve the seven-site array.</p><code>check_release(true)</code></article></div></section>
+<section><small>03 &nbsp; / &nbsp; Under the hood</small><h2>How the reduction works</h2>
+<p>OpenCBFM groups the mesh into blocks. It solves local excitation problems, retains independent current patterns and projects the electric field integral equation onto those patterns. The reduced system couples the blocks. Expanding its solution gives currents on the original mesh.</p>
+<p>The station passes the port power test at 170 MHz. Increasing the basis from 10,752 to 19,200 modes changes the impedance matrix by 4.74% relative to the larger result. The last enrichment still changes it by 2.05%. No full-station direct solution is available.</p>
+<a class="link" href="../validation/LOFAR-convergence.csv">Five basis sizes ↓</a>
+<a class="link" href="../validation/LOFAR-port-currents.csv">Port currents ↓</a>
+<a class="link" href="../validation/EMBRACE-comparison.csv">Full MoM comparisons ↓</a>
+</section></main>
+<footer>CAESAR OpenCBFM &nbsp; · &nbsp; Private review &nbsp; · &nbsp; LOFAR and EMBRACE examples build on doctoral research at ASTRON, the Netherlands Institute for Radio Astronomy.</footer>
+</body></html>

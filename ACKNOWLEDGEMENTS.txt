@@ -1,0 +1,4 @@
+OpenCBFM | Research acknowledgement
+
+The LOFAR and EMBRACE examples build on doctoral research conducted at ASTRON,
+the Netherlands Institute for Radio Astronomy.

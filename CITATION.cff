@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+type: software
+title: "CAESAR OpenCBFM"
+message: "Please cite the software version you used. Include the archived version DOI when available."
+authors:
+  - family-names: Maaskant
+    given-names: Rob
+repository-code: "https://github.com/RobMaaskant/CAESAR-OpenCBFM"
+license: MIT
+abstract: >-
+  A MATLAB implementation of the characteristic basis function method for conducting structures and finite arrays, with native EFIE kernels and numerical reference cases.
+keywords:
+  - computational electromagnetics
+  - antenna arrays
+  - characteristic basis function method

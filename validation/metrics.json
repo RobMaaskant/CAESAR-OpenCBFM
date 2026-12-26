@@ -1,0 +1,142 @@
+{
+  "plate_modes": 44,
+  "coeff": 1.8189029698934531,
+  "cuts": 8.496575828245732,
+  "squared": 0.7219180080512965,
+  "hba_modes": 374,
+  "hba_z": "105.0712 + j149.8285",
+  "seven_modes": 238,
+  "seven_z": "105.1899 + j149.8438",
+  "full_z": "105.2167 + j149.8823",
+  "err": 0.0176047163689253,
+  "row": 5,
+  "col": 5,
+  "worst": 0.04771428654805364,
+  "embrace_modes": 105,
+  "embrace_z": "141.6834 \u2212 j165.6978",
+  "multilevel_modes": 532,
+  "multilevel_z": "141.557593 -165.476964j",
+  "perturbed_modes": 15,
+  "perturbed_z": "158.1354 \u2212 j219.4326",
+  "perr": 1.1749921181714735,
+  "power": 29.892286027960676,
+  "lofar_z": "97.126455 + j154.399979",
+  "lofar_modes": 10752,
+  "multilevel_first_level_modes": 875,
+  "multilevel_modes_per_tile": 76,
+  "multilevel_Z_error_pct": 0.0004345968746333917,
+  "multilevel_field_error_pct": 0.004657795454449278,
+  "multilevel_weighted_field_error_pct": 0.005414512434514363,
+  "multilevel_peak_ohm": 0.0009865601439190057,
+  "multilevel_worst_drive_pct": 0.006005618503891979,
+  "multilevel_Z_vs_prediction_pct": 4.474410936285607e-12,
+  "multilevel_field_vs_prediction_pct": 5.884606200716476e-12,
+  "multilevel_seconds": 1244.512755,
+  "lofar_rwg": 683904,
+  "lofar_ports": 1536,
+  "lofar_frequency_Hz": 170000000,
+  "lofar_power_mW": 29.892286027960676,
+  "lofar_relative_port_residual": 3.5317590863159574e-15,
+  "lofar_relative_transpose_difference": 1.9581735830012666e-07,
+  "lofar_reference": "Full port passivity at 170 MHz and fixed-mesh basis study. No full station MoM reference.",
+  "TSA112": {
+    "supports": 18,
+    "rwgs": 78341,
+    "modes": 5072,
+    "distinct_pairs": 2583,
+    "upper_pairs": 6328,
+    "coverage_counts": [
+      0,
+      73472,
+      613,
+      728,
+      3528
+    ],
+    "current_error": 8.980643663462127e-16,
+    "terminal_error": 7.967080019767454e-14,
+    "S_error": 1.0056765492176668e-15,
+    "reciprocity": 2.0329196964084404e-07,
+    "sigma_max": 0.9999787395007295,
+    "accepted_W": 0.004912192641137758,
+    "power_wave_error_W": 1.474514954580286e-17,
+    "radiation_22_W": 0.004912376272967383,
+    "radiation_30_W": 0.004912376272993855,
+    "frequency_Hz": 1000000000,
+    "reference_ohm": 50,
+    "drive": 29,
+    "ports": 112,
+    "reference_plane": "slot voltage gap",
+    "transmission_line": false
+  },
+  "benchmark": [
+    {
+      "project": "SquarePlate",
+      "seconds": 423.77884,
+      "files": 0
+    },
+    {
+      "project": "HBA_CBFM",
+      "seconds": 137.333795,
+      "files": 0,
+      "min_ohm": 0.2967185337768559,
+      "sigma50": 0.9989754445897483
+    },
+    {
+      "project": "CBFMethod",
+      "seconds": 585.903634,
+      "files": 0,
+      "min_ohm": 97.08059618070119,
+      "sigma50": 0.9641554995927237
+    },
+    {
+      "project": "MLCBFM",
+      "seconds": 1244.512755,
+      "files": 0,
+      "min_ohm": 98.71627221343782,
+      "sigma50": 0.9636256748101537
+    },
+    {
+      "project": "PerturbedInfArray",
+      "seconds": 429.68663,
+      "files": 0,
+      "min_ohm": 147.25920899019223,
+      "sigma50": 0.9604578673873558
+    },
+    {
+      "project": "HBA48Tiles",
+      "seconds": 4423.887532,
+      "files": 0,
+      "min_ohm": 60.13356060025975,
+      "sigma50": 0.906278705095454
+    },
+    {
+      "project": "TSA112",
+      "seconds": 1077.60914,
+      "files": 0,
+      "min_ohm": 0.0016547940224544784,
+      "sigma50": 0.9999787395007295
+    }
+  ],
+  "lofar_lowest_ohm": [
+    60.13356060025975,
+    60.226192877270705,
+    60.459168262553725,
+    60.53648035518628,
+    60.68912828778528,
+    61.02379354836615,
+    61.379222318840405,
+    61.802695555792475,
+    61.98405121264529,
+    62.114729261874636,
+    62.335015491791495,
+    62.42205220943488
+  ],
+  "lofar_sigma50": 0.906278705095454,
+  "lofar_subspace_ohm": 94.12858015467341,
+  "perturbed_RAM_relative_Z": 0.0,
+  "lofar_vs_19200_pct": {
+    "Z": 4.743237955122873,
+    "I": 1.9471089214388342,
+    "P": 0.556108624468042
+  }
+}

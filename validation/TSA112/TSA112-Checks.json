@@ -1,0 +1,29 @@
+{
+  "supports": 18,
+  "rwgs": 78341,
+  "modes": 5072,
+  "distinct_pairs": 2583,
+  "upper_pairs": 6328,
+  "coverage_counts": [
+    0,
+    73472,
+    613,
+    728,
+    3528
+  ],
+  "current_error": 8.980643663462127e-16,
+  "terminal_error": 7.967080019767454e-14,
+  "S_error": 1.0056765492176668e-15,
+  "reciprocity": 2.0329196964084404e-07,
+  "sigma_max": 0.9999787395007295,
+  "accepted_W": 0.004912192641137758,
+  "power_wave_error_W": 1.474514954580286e-17,
+  "radiation_22_W": 0.004912376272967383,
+  "radiation_30_W": 0.004912376272993855,
+  "frequency_Hz": 1000000000,
+  "reference_ohm": 50,
+  "drive": 29,
+  "ports": 112,
+  "reference_plane": "slot voltage gap",
+  "transmission_line": false
+}
