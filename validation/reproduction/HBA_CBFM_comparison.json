@@ -1,0 +1,16 @@
+{
+  "name": "HBA_CBFM",
+  "seconds": 47.8318816,
+  "stats": {
+    "minimum_ohm": 0.29671853377685592,
+    "sigma50": 0.9989754445897483,
+    "reciprocity": 8.0842840247137552E-8
+  },
+  "quantity": [
+    "Z"
+  ],
+  "relative": 0,
+  "peak_abs": 0,
+  "counts": 484,
+  "passed": true
+}

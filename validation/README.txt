@@ -113,3 +113,8 @@ After compiling in the parent folder, run these additional tests here
     checkTransfer(root);
 The first compares a scanned shared-memory transfer against file pages.
 The second compares the cached PEC kernel against a native block sample.
+
+Fresh comparison, 26 December 2026
+All seven cases passed in 56 minutes 42 seconds of solver time. See
+reproduction/README.md, reproduction/timings.csv and reproduction/differences.csv.
+The original benchmarks.csv, metrics.json and guide retain the R2 observations.

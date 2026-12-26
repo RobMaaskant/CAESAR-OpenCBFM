@@ -1,0 +1,20 @@
+{
+  "name": "CBFMethod",
+  "seconds": 147.5645537,
+  "stats": {
+    "Z_direct_pct": 0.45593056129992732,
+    "E_direct_pct": 4.1991687759684337,
+    "Z_prediction_pct": 0,
+    "E_prediction_pct": 0,
+    "minimum_ohm": 97.080596180701193,
+    "sigma50": 0.96415549959272373,
+    "reciprocity": 1.6370102686597753E-8
+  },
+  "quantity": [
+    "Z"
+  ],
+  "relative": 0,
+  "peak_abs": 0,
+  "counts": 441,
+  "passed": true
+}

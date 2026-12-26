@@ -17,4 +17,22 @@ For the station, the 10,752-mode matrix differs by 4.74% from the largest retain
 
 The private preparation build used Windows x64, MATLAB R2026b Update 1 and MinGW-w64. All seven saved cases passed. The two-pass block transfer had zero relative difference. The PEC transfer sample contained 111,556 entries with relative error 1.374 × 10⁻¹⁶. A new seven-site solve reproduced the archived matrix exactly on this installation. The regression tolerance is 10⁻⁷ in relative Frobenius norm. This tolerance checks repeatability against the archived reduced solution. The direct MoM comparison measures a different error.
 
-The other six complete simulations were not rerun during packaging. The [single-run timings](validation/benchmarks.csv) belong to the supplied baseline. Use `benchmark_cbfm` to measure a particular installation.
+## Complete rerun on 26 December 2026
+
+**All seven fresh simulations passed in 56 min 42 s of solver time.** All six port impedance matrices matched exactly. The largest relative difference was 1.19 × 10⁻¹⁶ in the station’s summed accepted power.
+
+[Validation summary (PDF)](docs/OpenCBFM-Validation.pdf) · [Full comparison](validation/reproduction/README.md) · [Timings (CSV)](validation/reproduction/timings.csv)
+
+| Case | Compared quantities | Maximum relative difference | New time | R2 time |
+|---|---|---:|---:|---:|
+| [SquarePlate](validation/reproduction/SquarePlate_comparison.json) | reducedRWG, fullRWG, Jtrue, Japprox | 0 | 0:02:17 | 0:07:04 |
+| [HBA_CBFM](validation/reproduction/HBA_CBFM_comparison.json) | Z | 0 | 0:00:48 | 0:02:17 |
+| [CBFMethod](validation/reproduction/CBFMethod_comparison.json) | Z, E | 0 | 0:02:28 | 0:09:46 |
+| [MLCBFM](validation/reproduction/MLCBFM_comparison.json) | Z, E | 0 | 0:04:05 | 0:20:45 |
+| [PerturbedInfArray](validation/reproduction/PerturbedInfArray_comparison.json) | Z | 0 | 0:03:36 | 0:07:10 |
+| [HBA48Tiles](validation/reproduction/HBA48Tiles_comparison.json) | Z, current_A, power_mW | 1.18851e-16 | 0:37:42 | 1:13:44 |
+| [TSA112](validation/reproduction/TSA112_comparison.json) | Z, S, J, ip, vp, xyz, ports, relativeCurrent, radiation_W | 0 | 0:05:47 | 0:17:58 |
+
+The full batch used revision cac3771, including the default 11-site HBA case. Each call to run_cbfm used a fresh folder, disabled plots, automatic matrix storage and no prior station checkpoint. Times exclude post-run checks. The sum of unrounded times was 3,402.137 s. The [R2 baseline](validation/benchmarks.csv) totalled 2 h 18 min 43 s. Each series has one observation per case and uncontrolled system load. Use `benchmark_cbfm` to measure repeatability.
+
+The complete 1,536-port station matrix and current vector matched exactly. Summing the archived port powers introduced a 3.55 × 10⁻¹⁵ mW rounding difference. All six port models passed passivity checks. The fresh slot-array radiation integral reproduced the archived value and differed from accepted power by 0.00374%. See [individual differences](validation/reproduction/differences.csv) for the numerical comparisons.

@@ -57,7 +57,7 @@ setenv('OPENCBFM_MATRIX_STORAGE','auto');
 runs = benchmark_cbfm('HBA_CBFM', 3);
 ~~~
 
-Compile first. Each trial times a fresh call to run_cbfm without figures or checkpoint reuse. The median and range describe repeatability. See [recorded timings](validation/benchmarks.csv) and page 23 for single-run observations. Counts cover selected temporary matrix files present at return.
+Compile first. Each trial times a fresh call to run_cbfm without figures or checkpoint reuse. The median and range describe repeatability. Page 23 and the [original timings](validation/benchmarks.csv) describe R2. The 26 December 2026 rerun of all seven cases took 56 min 42 s. See the [timing comparison](validation/reproduction/README.md) and [guide supplement](docs/OpenCBFM-Validation.pdf). Both series are single observations. Counts cover selected temporary matrix files present at return.
 
 ## Interconnected tapered-slot array
 

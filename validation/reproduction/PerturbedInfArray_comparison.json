@@ -1,0 +1,17 @@
+{
+  "name": "PerturbedInfArray",
+  "seconds": 216.4491093,
+  "stats": {
+    "finite_diff_pct": 1.1749921181714733,
+    "minimum_ohm": 147.25920899019223,
+    "sigma50": 0.96045786738735583,
+    "reciprocity": 0.00058631340234211566
+  },
+  "quantity": [
+    "Z"
+  ],
+  "relative": 0,
+  "peak_abs": 0,
+  "counts": 9,
+  "passed": true
+}

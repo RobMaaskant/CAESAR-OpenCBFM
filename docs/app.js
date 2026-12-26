@@ -93,6 +93,8 @@ function chooser(id, names, select) {
 chooser('choices', cases.map(c => c[1]), i => {
     const [key, name, title, page, prompt, result, plots] = cases[i];
     byId('case').textContent = key;
+    const run = document.querySelector('[data-project="' + key + '"]');
+    byId('caseTime').textContent = '✓ Passed  ·  ' + run.cells[1].textContent + '  ·  See timings ↓';
     byId('title').textContent = title;
     byId('prompt').textContent = prompt;
     byId('info').textContent = '';

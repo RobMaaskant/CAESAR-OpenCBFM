@@ -41,3 +41,22 @@ img{display:block;width:100%;border-radius:7px;cursor:zoom-in}
 article{border-top:2px solid #47b9ad;padding-top:20px}
 footer{max-width:1220px;border:none;padding:26px 0}
 @media(max-width:900px){.hero,.experiment,.steps{grid-template-columns:100%;gap:30px}section{padding:38px 0}.experiment,figure{padding:17px}nav{gap:16px}input{width:100%}output{font-size:12px}#choices{gap:7px}button{padding:8px 10px}.hero p{font-size:17px}}
+
+.pass{display:block;width:fit-content;margin:19px 0;color:var(--a);font:600 15px "Segoe UI",sans-serif}
+.times{margin:30px 0 16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}
+caption,.timingNote{color:#b4cadf;font-size:14px;text-align:left;margin-bottom:12px}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+tbody th{font-weight:500}
+thead,tfoot{background:#10263b;color:var(--a);font-weight:700}
+tbody td:nth-child(2){color:var(--a)}
+tbody tr:hover{background:#14334b}
+@media(max-width:620px){
+    nav{gap:12px;font-size:13px}
+    th,td{padding:10px 3px;font-size:12px;line-height:1.35}
+    tbody td{white-space:nowrap}
+    table{table-layout:fixed}
+    th:first-child{width:31%}
+    th:last-child{width:24%}
+}

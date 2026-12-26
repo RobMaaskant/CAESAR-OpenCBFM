@@ -1,0 +1,28 @@
+{
+  "name": "MLCBFM",
+  "seconds": 244.674967,
+  "stats": {
+    "Z_direct_pct": 0.00043459687463339168,
+    "E_direct_pct": 0.0046577954544492779,
+    "minimum_ohm": 98.716272213437819,
+    "sigma50": 0.96362567481015371,
+    "reciprocity": 1.4150022959939762E-8
+  },
+  "quantity": [
+    "Z",
+    "E"
+  ],
+  "relative": [
+    0,
+    0
+  ],
+  "peak_abs": [
+    0,
+    0
+  ],
+  "counts": [
+    441,
+    86184
+  ],
+  "passed": true
+}

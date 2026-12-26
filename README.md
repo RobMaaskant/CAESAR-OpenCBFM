@@ -4,6 +4,10 @@
 
 **Private review · R2 baseline** · [Get started](START_HERE.md) · [Solver manual](MANUAL.md) · [23-page electromagnetic guide](docs/OpenCBFM-EM-Guide.pdf) · [Validation](VALIDATION.md)
 
+**All seven fresh simulations passed in 56 min 42 s of solver time.** All six port impedance matrices matched exactly. The largest relative difference was 1.19 × 10⁻¹⁶ in the station’s summed accepted power.
+
+[Validation summary (PDF)](docs/OpenCBFM-Validation.pdf) · [Full comparison](validation/reproduction/README.md) · [Timings (CSV)](validation/reproduction/timings.csv)
+
 ![Current distribution on the connected 112-port tapered-slot array](validation/plots/TSA112_current.png)
 
 ## Start with a question
