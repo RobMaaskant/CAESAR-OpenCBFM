@@ -13,13 +13,19 @@ The repository includes saved arrays and plots for all seven cases. Run `check_r
 
 For the station, the 10,752-mode matrix differs by 4.74% from the largest retained basis. The last enrichment changes the matrix by 2.05% relative to the preceding solution. The [five-level study](validation/LOFAR-convergence.csv) uses one mesh. A direct station comparison and mesh convergence remain open. The slot geometry is a reconstruction. A connector comparison needs an appropriate feed model.
 
+## Angular error against full MoM
+
+![Field errors at 19 polar angles](docs/field-error.png)
+
+Each point pools 72 azimuths, three components and 21 excitations at a single polar angle. Run `check_vivaldi` in the validation directory to regenerate this figure. The direct calculation shares the mesh and EFIE kernel. This isolates basis-reduction error from mesh error.
+
 ## Reproduction record
 
-The private preparation build used Windows x64, MATLAB R2026b Update 1 and MinGW-w64. All seven saved cases passed. The two-pass block transfer had zero relative difference. The PEC transfer sample contained 111,556 entries with relative error 1.374 × 10⁻¹⁶. A new seven-site solve reproduced the archived matrix exactly on this installation. The regression tolerance is 10⁻⁷ in relative Frobenius norm. This tolerance checks repeatability against the archived reduced solution. The direct MoM comparison measures a different error.
+The native build used Windows x64, MATLAB R2026b Update 1 and MinGW-w64. All seven saved cases passed. The two-pass block transfer had zero relative difference. The PEC transfer sample contained 111,556 entries with relative error 1.374 × 10⁻¹⁶. A new seven-site solve reproduced the archived matrix exactly on this installation. The regression tolerance is 10⁻⁷ in relative Frobenius norm. This tolerance checks repeatability against the archived reduced solution. The direct MoM comparison measures a different error.
 
 ## Complete rerun on 26 December 2026
 
-**All seven fresh simulations passed in 56 min 42 s of solver time.** All six port impedance matrices matched exactly. The largest relative difference was 1.19 × 10⁻¹⁶ in the station’s summed accepted power.
+The seven solver calls took 56 min 42 s. The table below checks repeatability against saved calculations. Use the physical comparisons above to judge the accuracy of the reduction.
 
 [Validation summary (PDF)](docs/OpenCBFM-Validation.pdf) · [Full comparison](validation/reproduction/README.md) · [Timings (CSV)](validation/reproduction/timings.csv)
 
@@ -38,4 +44,4 @@ Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64
 
 The batch used revision cac3771 and the default 11-site HBA case. Each case ran once in a new folder with figures disabled and automatic matrix storage. The station started without checkpoints. The total uses unrounded times and excludes compilation and post-run checks. System load was uncontrolled. Use `benchmark_cbfm` to repeat measurements.
 
-The complete 1,536-port station matrix and current vector matched exactly. Summing the archived port powers introduced a 3.55 × 10⁻¹⁵ mW rounding difference. All six port models passed passivity checks. The fresh slot-array radiation integral reproduced the archived value and differed from accepted power by 0.00374%. See [individual differences](validation/reproduction/differences.csv) for the numerical comparisons.
+All six port models passed passivity checks. The fresh slot-array radiation integral reproduced the archived value and differed from accepted power by 0.00374%. See [individual differences](validation/reproduction/differences.csv) for the numerical comparisons.

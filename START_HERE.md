@@ -1,26 +1,111 @@
-# Start here
+# Your first array in MATLAB
 
-1. Unzip the complete repository to a writable local folder. Keep the directory layout intact. Open [the interactive webpage](docs/index.html) from disk in a browser. GitHub's file viewer displays the HTML source.
-2. Open that same folder in MATLAB. Run `check_release` for component tests and saved-result checks. The 1,536-port eigenvalue and singular-value calculations may take a little time.
-3. For fresh simulations install the MATLAB Support for MinGW-w64 C/C++ Compiler add-on on 64-bit Windows. Select MinGW with `mex -setup C++` if needed. Run `check_release(true)` to build and solve a first array.
+**Goal** — solve seven crossed dipoles at 150 MHz, inspect a 14 × 14 complex impedance matrix and compare it with direct MoM. Then extend the line to eleven sites. The time listed for the 11-site benchmark excludes the separate seven-site example.
 
-## Try a new problem
+## 1. Explore before compiling
 
-Open the folder in your coding agent and paste this request.
+Extract the entire ZIP into a writable local folder. Open **docs/index.html** directly in a browser. Choose *Radio telescope → 3D geometry → One element* to see both polarizations. Choose *Vivaldi tiles → Seven tiles* to see the repeated structure. Drag to rotate, use + and − to zoom, or focus the canvas and use the arrow keys. The mesh view shows the triangulation used for visualization. The coloured station map encodes the larger of the two feed-current magnitudes at each site.
 
-> Read AGENTS.md and MANUAL.md. Find the strongest coupling between unlike polarizations in the seven-site 150 MHz example. Explain the port order from the project source. Compare with direct MoM using the same port order and report complex impedance and absolute error. Give me a MATLAB script and a PDF with the geometry, assumptions, checks, versions and limitations. Use saved matrices first.
-
-The agent needs local access to MATLAB to execute MATLAB code. Record any unexecuted steps. Check that the input geometry and excitation match your question before accepting a result.
-
-## Choose a run
-
-After compiling, run one case from the repository root.
+With MATLAB alone, set Current Folder to the directory containing [first_array.m](first_array.m) and [CompileAll.m](CompileAll.m). Run `check_release` to check the saved data. For an angular comparison without a new solve, run
 
 ```matlab
-folder = run_cbfm('HBA_CBFM', false, 7);   % two feeds per site
-check_port_passivity(folder)
+cd validation
+check_vivaldi
+cd ..
 ```
 
-Pass `true` as the second argument to display plots. Results are written to `runs/`. For a new geometry, work on a copy and retain the reference files. See [the manual](MANUAL.md) for all seven examples, memory settings and station checkpoint reuse.
+Look for the two-level field difference of about 0.00466% against direct MoM. See [the numerical evidence](VALIDATION.md) for what each test establishes.
 
-Avoid adding the entire repository with `genpath`. Standalone validation helpers share names with project functions. Calling `verify_cbfm` or `export_cbfm_figures` without arguments starts all seven simulations. Check [measured computation times](validation/reproduction/README.md) before starting long jobs.
+## 2. Build once
+
+The supplied native build targets 64-bit Windows. The tested configuration uses MATLAB R2026b Update 1 and the **MATLAB Support for MinGW-w64 C/C++ Compiler** add-on. Install the add-on in MATLAB, then select MinGW-w64 when prompted.
+
+```matlab
+mex -setup C++
+CompileAll
+test_cbfm
+```
+
+Wait for **Build complete** and **CBFM component checks passed**. The build writes the native workers and pecTile.mexw64 into bin/. Rebuild after changing native sources or switching MATLAB releases. The MATLAB Compiler application deployment product is unnecessary.
+
+## 3. Run a small antenna problem
+
+```matlab
+[Z, folder] = first_array(7);
+size(Z)
+Z(1,1)
+```
+
+The [starter function](first_array.m) calls `run_cbfm('HBA_CBFM', false, 7)`, reads the port matrix, checks passivity and plots the first column against [the supplied direct solution](validation/MoM7.mat). The starter suppresses the solver’s extra figures. To display the mesh and the solver plots, call `run_cbfm('HBA_CBFM', true, 7)` instead. That launches another solve.
+
+![First impedance column for seven dual-polarized sites, comparing CBFM with direct MoM](docs/first-array.png)
+
+| Inspect | Expected value with the supplied inputs | Why it matters |
+|---|---|---|
+| Matrix size | 14 × 14 | Each site contributes two orthogonal feeds. |
+| First self-impedance | 105.1899 + j149.8438 Ω | Compare with 105.2167 + j149.8823 Ω from direct MoM. |
+| Relative matrix difference | 0.017605% | The Frobenius norm includes all 196 complex entries. |
+| Largest absolute difference | 0.047714 Ω | A separate measure of the worst individual entry. |
+| Negative power modes | 0 | All port-current combinations give nonnegative accepted power to numerical precision at this frequency. |
+
+The plotted magnitudes overlap closely. The error calculation uses complex values, including phase. The first column represents port impedances for a unit current at port 1 with all other port currents zero. The first site is central. Sites then run outwards on the negative x side and then the positive x side. Each successive pair of ports belongs to one site.
+
+To reopen a result without solving again, keep the returned folder path and load its file.
+
+```matlab
+file = fullfile(folder, 'EM_Output', 'EngineDataFreqNo1.mat');
+data = load(file, 'Zant', 'Const');
+Z = data.Zant;
+disp(data.Const.Freq)
+```
+
+## 4. Change one thing
+
+Run `[Z11, folder11] = first_array(11);`. The pitch, frequency and feed definitions stay fixed. Expect a 22 × 22 matrix, with the first self-impedance near 105.0712 + j149.8285 Ω. The starter omits the direct overlay because the reference has only seven sites. Use `first_array(11, false)` for a run without figures.
+
+## 5. Set up your own main script
+
+Use a separate working copy for a modified project. Leave the supplied reference data unchanged. The roles of the files are different.
+
+| File | What to set or inspect |
+|---|---|
+| [first_array.m](first_array.m) | A small driver that selects the case, reads results and makes the comparison. |
+| [run_cbfm.m](run_cbfm.m) | Chooses the correct project directory, sets native paths and creates an isolated output folder. Its line-array input accepts 7 or 11 sites. |
+| [Projects/HBA_CBFM/EM_Main.m](Projects/HBA_CBFM/EM_Main.m) | Defines geometry, frequency, basis, drives and requested observables. Edit this file in the working copy for the exercise below. |
+
+**Exercise — change the pitch from 0.80 m to 0.85 m.** In your working copy, change only `Distance = 0.8;` to `Distance = 0.85;` in the HBA project. Start in the working copy’s root and use the general runner to avoid comparing the new geometry against an unrelated reference.
+
+```matlab
+folder85 = run_cbfm('HBA_CBFM', false, 7);
+a = load(fullfile(folder85, 'EM_Output', 'EngineDataFreqNo1.mat'), 'Zant');
+check_port_passivity(a.Zant)
+plot(1:14, abs(a.Zant(:,1)), 'o-')
+xlabel('Port index')
+ylabel('|Z(n, 1)| (ohm)')
+```
+
+For the 0.85 m test, the solver returned **95.5587 + j144.7006 Ω** at port 1. The nearest co-polarized feed is port 3. Its mutual impedance magnitude |Z₃₁| went from **66.2051 Ω to 51.7199 Ω** at 150 MHz. Use `abs(a.Zant(3,1))` to check this number.
+
+Compare the two first columns to study the effect of spacing. That change is a design effect. To measure reduction error at the new spacing, generate a matching direct solution using the same mesh, excitation and port order. Restore the original inputs before using the starter comparison again.
+
+### Walk through EM_Main.m in order
+
+1. **Frequency and environment.** `Const.Freq` is in Hz. `Const.InfGndPlane` enables an ideal infinite ground plane here. The station uses explicitly meshed finite screens instead.
+2. **Geometry.** `CBFM.Block(1).Polygons` reads one conductor from HBA_DualPolElement.3dt. `BlockArrayPositions` places translated copies in metres. `Ports` defines two local feed centres at heights 0.4475 and 0.4575 m. Keep feeds on the appropriate metal edges.
+3. **Mesh.** `ResolutionBoundaryNodes` and `CellSize` are both 0.0423 m here. Check resolution near feeds and gaps after changing shape or frequency. Compare the same observable on a finer mesh.
+4. **Basis.** `CBFM.Threshold = 25000` retains singular directions above the largest singular value divided by 25,000. Increase it to test enrichment. Hold the mesh fixed while testing basis sensitivity.
+5. **Excitation.** `CBFM.ExcitationField.Vin = eye(2 * elementCount)` supplies independent unit-voltage drives. Retain the complete set when extracting the full port matrix. A single driven pattern is a different output.
+6. **Execution.** RunPreProcessor builds the mesh and connectivity. RunEMSimulator assembles and solves the reduced system. RunPostProcessor generates the requested outputs. Keep the runner’s directory and path management intact.
+
+For Vivaldi tiles, start with [CBFMethod.m](Projects/EMBRACE/CBFMethod.m). Inspect `VivaldiParam.W` (0.125 m), `H` (0.35 m), `Wsl` (0.0015 m) and the separate tile offsets. Use [MLCBFM.m](Projects/EMBRACE/MLCBFM.m) for second-level reduction. See [guide pages 3–7](docs/OpenCBFM-EM-Guide.pdf) for solver controls and pages 8–19 for expected results.
+
+## Troubleshooting
+
+- **Function not found.** Use `pwd` and `which first_array -all`. Start in the extracted root. Avoid adding the entire tree with genpath because multiple projects use EM_Main and some helpers have matching names.
+- **Missing worker, MEX or compiler.** Check the MinGW-w64 add-on, rerun `mex -setup C++` and `CompileAll`. See guide page 20.
+- **Unexpected impedance.** Confirm 150 MHz, seven sites, 0.8 m pitch, the original mesh and both polarizations. Check port order and distinguish magnitudes from complex differences.
+- **Long solve.** Start with one named case. Calling verify_cbfm or export_cbfm_figures without arguments launches all seven. See [timings](validation/reproduction/timings.csv) and [memory settings](MANUAL.md).
+
+## Try a coding agent
+
+> Read AGENTS.md and START_HERE.md. Use the original seven-site array and a separate 0.85 m pitch variant. Show both geometries and compare coupling to the nearest neighbours for both polarizations. Use the supplied direct reference only for the original configuration. Report units, port order and solver settings. Deliver the MATLAB driver, plots and a short PDF that distinguishes changes in the design from numerical error.

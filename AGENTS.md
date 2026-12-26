@@ -1,6 +1,6 @@
 # Working with CAESAR OpenCBFM
 
-Read START_HERE.md, MANUAL.md and VALIDATION.md. Keep this review private. Work locally and respect the user's sharing instructions. Avoid uploading code, arrays or reports to other services.
+Read START_HERE.md, MANUAL.md and VALIDATION.md. Work locally and respect the user's sharing instructions. Avoid uploading code, arrays or reports to other services.
 
 ## Trace the numerical path
 

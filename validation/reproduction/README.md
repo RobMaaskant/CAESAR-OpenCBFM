@@ -2,7 +2,7 @@
 
 **All seven fresh cases passed.** Total solver time 0:56:42. The regression threshold was a relative norm below 10⁻⁷.
 
-Private review · 26 December 2026 · Solver revision cac3771
+26 December 2026 · Solver revision cac3771
 
 Dell Pro 14 Plus PB14250 · Intel Core Ultra 7 255U (12 cores, 14 logical processors) · 32 GB RAM<br>
 Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64

@@ -1,47 +1,59 @@
 # CAESAR OpenCBFM
 
-**Model large antenna arrays with fewer unknowns.** OpenCBFM is a MATLAB implementation of the characteristic basis function method for perfectly conducting structures. It uses the OpenMoM electric field integral equation kernel, native block assembly and single- or multilevel reduction.
+## Large-scale antenna arrays.
 
-**Private review** · [Get started](START_HERE.md) · [Solver manual](MANUAL.md) · [23-page electromagnetic guide](docs/OpenCBFM-EM-Guide.pdf) · [Validation](VALIDATION.md)
+Compute mutual coupling, surface currents and radiation patterns for finite arrays of perfectly conducting antennas. OpenCBFM uses the characteristic basis function method to reduce the electric field integral equation built with the OpenMoM kernel. MATLAB controls the simulation. Native C++ workers and a MEX kernel perform the block calculations.
 
-**All seven simulations passed in 56 min 42 s of solver time.** All six port impedance matrices matched exactly. The largest relative difference was 1.19 × 10⁻¹⁶ in the station’s summed accepted power.
+**[Start here](START_HERE.md) · [Solver manual](MANUAL.md) · [Illustrated guide](docs/OpenCBFM-EM-Guide.pdf) · [Accuracy and runtime](docs/OpenCBFM-Validation.pdf)**
 
-Dell Pro 14 Plus PB14250 · Intel Core Ultra 7 255U (12 cores, 14 logical processors) · 32 GB RAM<br>
-Windows 11 Education x64 (build 26300) · MATLAB R2026b Update 1 · MinGW-w64
+| One tile • 16 crossed dipoles | Full station • 768 dual-polarized sites |
+|---|---|
+| ![Sixteen crossed dipoles over a finite screen](docs/station-tile.png) | ![Larger feed magnitude per antenna on the station layout](docs/station-levels.png) |
 
-[Validation summary (PDF)](docs/OpenCBFM-Validation.pdf) · [Full comparison](validation/reproduction/README.md) · [Timings (CSV)](validation/reproduction/timings.csv)
+**Explore without MATLAB.** Download and extract the ZIP, then open **docs/index.html** in a browser. Rotate the 3D geometry, switch between the full station, one tile and one element, and toggle the mesh or port levels. The station colours show feed-current magnitude per site. The experiment tabs also include current distributions, impedance plots and radiation patterns.
 
-![Current distribution on the connected 112-port tapered-slot array](validation/plots/TSA112_current.png)
+## Run your first simulation
 
-## Start with a question
-
-> How far can I reduce a seven-tile array before the radiation pattern changes? Compare the field and impedance errors with direct MoM. Give me the code, the plots and a short report explaining the worst excitation.
-
-Download the repository ZIP, extract it and **open `docs/index.html` in a browser**. Explore the currents of a radio telescope station, choose a prompt and inspect the underlying figures. Open the extracted folder in a coding agent, ask it to read [AGENTS.md](AGENTS.md) and paste your prompt. You can also use MATLAB directly.
+You need 64-bit Windows, MATLAB and the MATLAB Support for MinGW-w64 C/C++ Compiler add-on for the native build. Set the current folder to the directory containing [first_array.m](first_array.m). Select MinGW-w64 if prompted.
 
 ```matlab
-check_release          % component tests and all seven saved examples
-check_release(true)    % also rebuild, test native transfers and solve seven sites
+mex -setup C++
+CompileAll
+[Z, folder] = first_array(7);
 ```
 
-The native build targets 64-bit Windows. The tested configuration uses MATLAB R2026b Update 1 and the MATLAB MinGW-w64 compiler add-on. The saved-data checks require MATLAB only.
+Expect **14 ports at 150 MHz** and a first self-impedance near **105.19 + j149.84 Ω**. The first-column plot overlays the supplied direct MoM result. The full complex matrices differ by **0.0176%** in relative Frobenius norm. Try `first_array(11)` for the larger line. Follow [the worked example](START_HERE.md) to change spacing, find the output files and check your results.
 
-## What changes when you reduce the basis?
+## How much accuracy does the reduced model retain?
 
-| Case | Question | Evidence |
+For seven Vivaldi tiles on the same mesh, the single-level 105-mode model differs from direct MoM by 0.456% in impedance and 4.20% in sampled field. Enriching the first basis to 875 modes and then reducing it to 532 gives 0.000435% and 0.00466%, respectively. See [the comparison data](validation/EMBRACE-comparison.csv) and [the numerical checks](VALIDATION.md).
+
+![Relative complex field error against direct MoM by angle](docs/field-error.png)
+
+The station has no direct full-MoM reference. Its 10,752-mode impedance matrix differs by 4.74% from the largest tested basis on the same mesh. Port passivity at 170 MHz and basis sensitivity answer different questions.
+
+## Choose a model
+
+| Project | Question | Example output |
 |---|---|---|
-| SquarePlate | Do coefficient errors predict local errors? | [Centre cuts](validation/plots/SquarePlate_cuts.png) |
-| HBA_CBFM | How do edge and centre elements differ? | [Pattern cuts](validation/plots/HBA_CBFM_patterns.png) |
-| CBFMethod | What does one reduction level retain? | [Vivaldi currents](validation/plots/CBFMethod_current.png) |
-| MLCBFM | What survives a second reduction? | [Direct MoM comparison](validation/EMBRACE-comparison.csv) |
-| PerturbedInfArray | How well do finite images reproduce active impedance? | [Impedance](validation/plots/PerturbedInfArray_Z.png) |
-| HBA48Tiles | How sensitive is the station to basis size? | [Five basis sizes](validation/LOFAR-convergence.csv) |
-| TSA112 | Which gap ports couple? | [Coupling maps](validation/plots/TSA112_coupling.png) |
+| [SquarePlate](Projects/SquarePlate/EM_Main.m) | How well are local currents resolved? | [Centre cuts](validation/plots/SquarePlate_cuts.png) |
+| [HBA_CBFM](Projects/HBA_CBFM/EM_Main.m) | What changes at the edge of a line? | [Pattern cuts](validation/plots/HBA_CBFM_patterns.png) |
+| [CBFMethod](Projects/EMBRACE/CBFMethod.m) | Which ports couple across tiles? | [Vivaldi currents](validation/plots/CBFMethod_current.png) |
+| [MLCBFM](Projects/EMBRACE/MLCBFM.m) | What survives a second reduction? | [Impedance matrix](validation/plots/MLCBFM_Z.png) |
+| [PerturbedInfArray](Projects/EMBRACE/PerturbedInfArray.m) | How well do finite images reproduce active impedance? | [Impedance](validation/plots/PerturbedInfArray_Z.png) |
+| [HBA48Tiles](Projects/LOFAR/HBA48Tiles.m) | How sensitive is the station to basis size? | [Five basis sizes](validation/LOFAR-convergence.csv) |
+| [TSA112](Projects/EMBRACE/TSA112.m) | Where does power couple in connected slots? | [Coupling maps](validation/plots/TSA112_coupling.png) |
 
-The station has 768 dual-polarized antennas, 1,536 ports and finite ground screens. Its 10,752-mode solution passes the port passivity check at 170 MHz. The impedance matrix differs by 4.74% from the 19,200-mode result on the same mesh. A direct full-station comparison remains open.
+## Plan an experiment
+
+The seven example runs totalled **56 min 42 s** on a Dell Pro 14 Plus PB14250, Intel Core Ultra 7 255U (12 cores, 14 logical processors), 32 GB RAM, Windows 11 Education x64 build 26300, MATLAB R2026b Update 1 and MinGW-w64. These are [single-run timings](validation/reproduction/timings.csv). For the saved-data checks alone, run `check_release` in MATLAB without compiling.
+
+To extend a case with a coding agent, open the repository and ask it to read [AGENTS.md](AGENTS.md). Use the prompts in the offline explorer or adapt this one.
+
+> Compare the single-level and two-level Vivaldi models. Plot angular field error for both polarizations and explain why an accurate impedance matrix alone does not guarantee accurate fields. Use the same sampling grid and report the worst drive, units and limitations.
 
 ## Develop and cite
 
-Read [the contribution guide](CONTRIBUTING.md) and [citation metadata](CITATION.cff). Cite the exact commit used for a study. The proposed release terms cover original [software under MIT](LICENSE) and [educational material under CC BY 4.0](LICENSE-DOCUMENTATION). Preserve the [OpenMoM notice](src/buildmomblock/OpenMoM-LICENSE.txt) and [research acknowledgement](ACKNOWLEDGEMENTS.txt). Third-party rights remain with their holders.
+Read [the contribution guide](CONTRIBUTING.md) and [citation metadata](CITATION.cff). Cite the exact commit used for a study. The license files cover original [software under MIT](LICENSE) and [educational material under CC BY 4.0](LICENSE-DOCUMENTATION). Preserve the [OpenMoM notice](src/buildmomblock/OpenMoM-LICENSE.txt) and [research acknowledgement](ACKNOWLEDGEMENTS.txt). Third-party rights remain with their holders.
 
 The LOFAR and EMBRACE examples build on doctoral research conducted at ASTRON, the Netherlands Institute for Radio Astronomy.

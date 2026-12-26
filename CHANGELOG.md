@@ -1,11 +1,12 @@
 # Changes
 
-## 26 December 2026 · Private validation update
+## 26 December 2026 · Numerical checks and examples
 
+- Added a seven-site MATLAB tutorial, direct MoM overlay and offline 3D mesh views.
 - Reproduced all seven cases at cac3771 and recorded per-quantity differences, passivity checks and elapsed times.
 - Added the [guide supplement](docs/OpenCBFM-Validation.pdf) and linked each experiment to its measured time. Recorded the test computer and solver environment.
 
-## Unreleased · Private review
+## Initial implementation
 
 - Preserved the seven reference cases, native solver, scientific guide and reference data.
 - Normalized MATLAB and native source formatting.

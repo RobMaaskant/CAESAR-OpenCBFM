@@ -2,6 +2,10 @@
 
 OpenCBFM is a MATLAB electromagnetic solver for conducting structures and antenna arrays. It combines the characteristic basis function method with the OpenMoM electric field integral equation kernel. Seven examples come with saved results and a [23-page guide](docs/OpenCBFM-EM-Guide.pdf).
 
+## First simulation
+
+Follow [the worked dipole example](START_HERE.md) for a complete driver, the expected plot, a guide to EM_Main.m and a pitch-change exercise. See [first_array.m](first_array.m) for the runnable comparison.
+
 ## Inspect the saved results
 
 Open the extracted OpenCBFM folder in MATLAB. These commands use the [validation data](validation/README.txt) without compiling or launching a simulation.
@@ -21,7 +25,7 @@ The tested configuration is 64-bit Windows, MATLAB R2026b Update 1 and the MATLA
 ~~~matlab
 CompileAll
 test_cbfm
-folder = run_cbfm('SquarePlate', true);
+[Z, folder] = first_array(7);
 ~~~
 
 Each example writes its results under `runs/`. The second argument controls interactive plots. Pass `false` for batch use. The full station needs considerably more time and memory than the smaller examples. Calling `verify_cbfm` or `export_cbfm_figures` with no arguments launches all seven simulations.

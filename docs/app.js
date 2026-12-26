@@ -44,6 +44,8 @@ byId('view').onclick = () => {
 byId('pick').oninput = event => inspect(Number(event.target.value) - 1);
 draw();
 
+geometryView(byId('station'), 'HBA48Tiles');
+
 const cases = [
     ['TSA112', 'Slot array', 'Where does the power go?', 16,
      'Drive slot 29 in the 112-port array at 1 GHz. Find the strongest coupled neighbour in each polarization. Repeat for an edge port and report the change in accepted power. Label the reference plane on every plot.',
@@ -94,14 +96,23 @@ chooser('choices', cases.map(c => c[1]), i => {
     const [key, name, title, page, prompt, result, plots] = cases[i];
     byId('case').textContent = key;
     const run = document.querySelector('[data-project="' + key + '"]');
-    byId('caseTime').textContent = '✓ Passed  ·  ' + run.cells[1].textContent + '  ·  See timings ↓';
+    byId('caseTime').textContent = 'Run time  ·  ' + run.cells[1].textContent + '  ·  See timings ↓';
     byId('title').textContent = title;
     byId('prompt').textContent = prompt;
     byId('info').textContent = '';
     byId('result').textContent = result;
-    byId('command').textContent = "folder = run_cbfm('" + key + "', true);";
+    byId('command').textContent = key === 'HBA_CBFM' ? '[Z, folder] = first_array(7);' : "folder = run_cbfm('" + key + "', true);";
     byId('guide').href = 'OpenCBFM-EM-Guide.pdf#page=' + page;
-    chooser('plots', plots.map(p => labels[p]), j => {
+    chooser('plots', ['3D geometry', ...plots.map(p => labels[p])], index => {
+        const model = byId('model');
+        model.hidden = index !== 0;
+        byId('zoom').hidden = index === 0;
+        document.querySelector('.note').hidden = index === 0;
+        if (index === 0) {
+            geometryView(model, key);
+            return;
+        }
+        const j = index - 1;
         const src = '../validation/plots/' + key + '_' + plots[j] + '.png';
         byId('plot').alt = name + ' · ' + labels[plots[j]];
         byId('plot').src = byId('zoom').href = src;

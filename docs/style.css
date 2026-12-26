@@ -66,3 +66,22 @@ tbody tr:hover{background:#14334b}
 .physics{margin:18px 0}
 .physics summary{cursor:pointer;color:var(--a);font-weight:600}
 #validation .timingNote{max-width:90ch}
+
+[hidden]{display:none!important}
+.three{margin-top:12px}
+.viewButtons,.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.three button,#plots button{font-size:13px;padding:7px 10px}
+.three canvas{width:100%;display:block;cursor:grab;touch-action:none;margin:8px 0;background:radial-gradient(ellipse,#163a55,transparent 71%)}
+.three canvas:active{cursor:grabbing}
+.tools span{margin-right:auto;color:#abc8dc;font-size:14px}
+.tools button{min-width:34px}
+.caption{margin:12px 0;color:#ccdeef;font-size:15px}
+#portMap summary{cursor:pointer;color:var(--a);border-top:1px solid var(--line);padding:12px 0 0}
+#portMap .top{margin-top:12px}
+.expect{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center;margin-top:45px;padding:30px;background:#102338;border-radius:12px}
+.expect img{width:100%}
+#validation h3{margin-top:38px}
+@media(max-width:900px){.expect{grid-template-columns:100%;gap:16px;padding:18px}.accuracy th:first-child{width:40%}.accuracy th:last-child{width:30%}.three button{padding:7px 8px}h1{font-size:clamp(35px,10vw,62px)}}
+
+.tools{flex-wrap:wrap}
+.three .legend{margin-top:14px}
