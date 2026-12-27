@@ -1,5 +1,7 @@
 # CAESAR OpenCBFM
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25683635.svg)](https://doi.org/10.5281/zenodo.25683635)
+
 ## Large-scale electromagnetics. *Fewer unknowns.*
 
 [Interactive website](https://robmaaskant.github.io/CAESAR-OpenCBFM/) · [Download v0.1.0](https://github.com/RobMaaskant/CAESAR-OpenCBFM/releases/download/v0.1.0/CAESAR-OpenCBFM-0.1.0.zip) · [Release notes](https://github.com/RobMaaskant/CAESAR-OpenCBFM/releases/tag/v0.1.0)
@@ -114,6 +116,8 @@ More than 15 years later, AI coding agents helped extend those methods to a diff
 
 ## Develop and cite
 
-For version 0.1.0, see the [release notes](CHANGELOG.md).
+Maaskant, R. (2026). *CAESAR OpenCBFM* (v0.1.0) [Software]. Zenodo. [https://doi.org/10.5281/zenodo.25683636](https://doi.org/10.5281/zenodo.25683636)
+
+See the [release notes](CHANGELOG.md) for what changed.
 
 Read [the contribution guide](CONTRIBUTING.md) and [citation metadata](CITATION.cff). Cite the exact commit used for a study. The license files cover original [software under MIT](LICENSE) and [educational material under CC BY 4.0](LICENSE-DOCUMENTATION). Preserve the [OpenMoM notice](src/buildmomblock/OpenMoM-LICENSE.txt) and [research acknowledgement](ACKNOWLEDGEMENTS.txt). Third-party rights remain with their holders.

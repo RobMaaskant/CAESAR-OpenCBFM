@@ -8,6 +8,7 @@ authors:
     affiliation: "Chalmers University of Technology"
 version: "0.1.0"
 date-released: 2026-12-27
+doi: "10.5281/zenodo.25683636"
 url: "https://robmaaskant.github.io/CAESAR-OpenCBFM/"
 repository-code: "https://github.com/RobMaaskant/CAESAR-OpenCBFM"
 license: MIT
