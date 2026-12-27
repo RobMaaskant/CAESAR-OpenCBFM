@@ -185,11 +185,12 @@ function EM_Main(plots, refinement)
     Jvec = expandCurrents(BlkDiagCBFs, RWGIndexListCBFs, I.Receive, size(Mesh.RWG, 1));
     save('plate_reduced.mat', 'Jvec', 'I');
 
+    [traceAxis, traceReduced] = plate_interface_trace(Geom, Mesh, Jvec, spacing);
     Japprox1 = GetSurfaceCurrentAtNodes(Geom, Mesh, Jvec, SampleNodes);
     if plots
         figure('Name', 'SquarePlate | CBFM');
         hold on;
-        plot(SampleNodes(:, 1), abs(Japprox1(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
+        plot(traceAxis, abs(traceReduced(1:numel(traceAxis), 1)) * 120 * pi, '-o', 'LineWidth', 2);
     end
 
     Y = cut;
@@ -198,13 +199,13 @@ function EM_Main(plots, refinement)
     SampleNodes(:, 1) = 2e-8;
     Japprox2 = GetSurfaceCurrentAtNodes(Geom, Mesh, Jvec, SampleNodes);
     if plots
-        plot(SampleNodes(:, 2), abs(Japprox2(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
+        plot(traceAxis, abs(traceReduced(numel(traceAxis) + 1:end, 1)) * 120 * pi, '-o', 'LineWidth', 2);
         legend('x cut', 'y cut', 'Location', 'best');
         grid on;
         xlabel('Position along cut (m)', 'FontSize', 12, 'FontWeight', 'bold');
         ylabel('|J_{x}|/|H^{i}|', 'FontSize', 12, 'FontWeight', 'bold');
         xlim([-0.5 0.5]);
-        ylim([0 5]);
+        ylim([0 12.5]);
         set(gca, 'FontSize', 12);
         set(gca, 'FontWeight', 'bold');
     end
@@ -365,11 +366,12 @@ function EM_Main(plots, refinement)
     SampleNodes = zeros(length(X), 3);
     SampleNodes(:, 1) = X;
     SampleNodes(:, 2) = 2e-8;
+    [traceAxis, traceDirect] = plate_interface_trace(Geom, Mesh, I.Receive, spacing);
     Jtrue1 = GetSurfaceCurrentAtNodes(Geom, Mesh, I.Receive, SampleNodes);
     if plots
         figure('Name', 'SquarePlate | Full MoM');
         hold on;
-        plot(SampleNodes(:, 1), abs(Jtrue1(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
+        plot(traceAxis, abs(traceDirect(1:numel(traceAxis), 1)) * 120 * pi, '-o', 'LineWidth', 2);
     end
 
     Y = cut;
@@ -378,13 +380,13 @@ function EM_Main(plots, refinement)
     SampleNodes(:, 1) = 2e-8;
     Jtrue2 = GetSurfaceCurrentAtNodes(Geom, Mesh, I.Receive, SampleNodes);
     if plots
-        plot(SampleNodes(:, 2), abs(Jtrue2(:, 1)) * 120 * pi, '-o', 'LineWidth', 2);
+        plot(traceAxis, abs(traceDirect(numel(traceAxis) + 1:end, 1)) * 120 * pi, '-o', 'LineWidth', 2);
         legend('x cut', 'y cut', 'Location', 'best');
         grid on;
         xlabel('Position along cut (m)', 'FontSize', 12, 'FontWeight', 'bold');
         ylabel('|J_{x}|/|H^{i}|', 'FontSize', 12, 'FontWeight', 'bold');
         xlim([-0.5 0.5]);
-        ylim([0 5]);
+        ylim([0 12.5]);
         set(gca, 'FontSize', 12);
         set(gca, 'FontWeight', 'bold');
     end
@@ -398,5 +400,8 @@ function EM_Main(plots, refinement)
     fprintf('Surface current cuts, relative L2 %.5g, squared error %.5g %%\n', relative, squaredPercent);
     rwg = size(Mesh.RWG, 1);
     coeffError = norm(Jvec - I.Receive) / norm(I.Receive);
-    save('plate_comparison.mat', 'spacing', 'rwg', 'coeffError', 'Jtrue', 'Japprox', 'relative', 'squaredPercent', 'X', 'Y');
+    traceError = norm(traceDirect - traceReduced, 'fro') / norm(traceDirect, 'fro');
+    fprintf('Paired interface trace, relative L2 %.5g\n', traceError);
+    save('plate_comparison.mat', 'traceAxis', 'traceDirect', 'traceReduced', 'traceError', ...
+         'spacing', 'rwg', 'coeffError', 'Jtrue', 'Japprox', 'relative', 'squaredPercent', 'X', 'Y');
 end

@@ -21,7 +21,7 @@ const cases = [
      ['patterns', 'Z']],
     ['SquarePlate', 'Square plate', 'How do the centre cuts change with mesh size?', 8,
      'Illuminate the plate at 300 MHz. Compare the reduced current with full MoM along both centre cuts. Repeat after refining the mesh and label the error norms.',
-     'With 44 modes on each mesh, halving the spacing from 50 to 25 mm lowers the relative centre-cut error from 2.39% to 1.86%. The coefficient error falls from 1.82% to 1.40%. Each comparison uses direct MoM on the same mesh.',
+     'With 44 modes on each mesh, halving the spacing from 50 to 25 mm lowers the relative error in the paired centre traces from 1.83% to 1.54%. The coefficient error falls from 1.82% to 1.40%. Each comparison uses direct MoM on the same mesh.',
      ['cuts', 'CBFM_current', 'MoM_current']],
     ['PerturbedInfArray', 'Finite images', 'How many neighbours are enough?', 13,
      'Reproduce broadside excitation with the finite image set. Add one ring of neighbours, then compare the active impedance with the seven-tile calculation. Document the truncation.',
