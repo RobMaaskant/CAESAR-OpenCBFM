@@ -7,6 +7,8 @@ authors:
     given-names: Rob
     affiliation: "Chalmers University of Technology"
 version: "0.1.0"
+date-released: 2026-12-27
+url: "https://robmaaskant.github.io/CAESAR-OpenCBFM/"
 repository-code: "https://github.com/RobMaaskant/CAESAR-OpenCBFM"
 license: MIT
 abstract: >-
@@ -15,7 +17,6 @@ keywords:
   - computational electromagnetics
   - antenna arrays
   - characteristic basis function method
-
   - method of moments
   - adaptive cross approximation
   - MATLAB

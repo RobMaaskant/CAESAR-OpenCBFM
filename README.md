@@ -2,6 +2,8 @@
 
 ## Large-scale electromagnetics. *Fewer unknowns.*
 
+[Interactive website](https://robmaaskant.github.io/CAESAR-OpenCBFM/) · [Download v0.1.0](https://github.com/RobMaaskant/CAESAR-OpenCBFM/releases/download/v0.1.0/CAESAR-OpenCBFM-0.1.0.zip) · [Release notes](https://github.com/RobMaaskant/CAESAR-OpenCBFM/releases/tag/v0.1.0)
+
 From antennas installed on aircraft to entire radio telescope stations. Build your own accelerated electromagnetic simulator using AI coding agents and the Characteristic Basis Function Method.
 
 Download and extract the ZIP, then open `docs/index.html` in a browser. Choose **Animate J** to follow a signed current component through one cycle, or **3D pattern** to rotate the radiation surface with the antenna. Station currents start with the first tile driven. The patterns start with all 48 tiles driven at broadside. See [field display conventions](docs/API.md#interactive-fields).
