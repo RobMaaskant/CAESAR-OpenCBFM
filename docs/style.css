@@ -108,3 +108,21 @@ tbody tr:hover{background:#14334b}
 
 #finding{border-left:3px solid var(--a);padding-left:14px;color:var(--ink)}
 #designs{flex-wrap:wrap}
+
+.hero>div,.hero figure,.three,.experiment>div{min-width:0}
+.hero h1{font-size:clamp(30px,4.35vw,59px);letter-spacing:-.055em}
+@media(max-width:900px){.hero h1{font-size:clamp(25px,10.2vw,58px)}}
+.fieldTabs,.phaseRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.fieldTabs{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.fieldTabs button{flex:1 0 auto}
+.phaseRow output{font-variant-numeric:tabular-nums;width:4ch}
+.phaseRow input,.beamChart input{accent-color:var(--a);min-width:55px;flex:1}
+.showBeam>:not(.fieldBar):not(.beamChart){display:none!important}
+.three .beamChart canvas{cursor:crosshair;touch-action:pan-y}
+.three .beamChart p{font-size:14px;font-weight:600;margin:6px 0;text-align:center;font-variant-numeric:tabular-nums}
+.beamChart small{display:block;color:#b4cadf;letter-spacing:normal;text-transform:none;font-size:13px}
+.beamChart input{width:98%}
+@media(max-width:460px){.three .fieldTabs button{padding:7px 5px;font-size:12px}}
+
+.hero .three p{margin:8px 0;font-size:14px}
+.hero .three .probe{font-size:13px}

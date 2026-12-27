@@ -29,10 +29,27 @@ function geometryView(host, key) {
         key === 'PerturbedInfArray' ? '1 GHz · centre tile repeated at broadside' :
         '1 GHz · first voltage drive, 21 ports';
     let range = slots || sections ? 75 : model.span;
-    const levels = new Uint8Array(J.length);
+    let peak = model.peak, field;
+    const instant = new Float32Array(J.length);
+    const diverging = Array.from({length:257},(_,i)=>{
+        const a = Math.sqrt(Math.abs(i-128)/128);
+        const end = i<128 ? [67,192,255] : [255,104,51];
+        return [16,28,47].map((x,k)=>Math.round(x+(end[k]-x)*a));
+    });
+    function updatePhase() {
+        const angle = field.angle*Math.PI/180;
+        const re = Math.cos(angle)/127, im = -Math.sin(angle)/127;
+        const v = field.vector;
+        for (let i=0,k=field.axis; i<J.length; i++,k+=6) {
+            const value = instant[i] = J[i]*(re*v[k]+im*v[k+3]);
+            const a = Math.min(1,Math.max(0,1+20*Math.log10(Math.abs(value)/peak)/range));
+            levels[i] = 128 + Math.round(128*Math.sign(value)*a);
+        }
+    }
+    const levels = new Uint16Array(J.length);
     function rescale() {
         for (let i=0; i<J.length; i++) {
-            const db = 20*Math.log10(J[i]/model.peak);
+            const db = 20*Math.log10(J[i]/peak);
             levels[i] = Math.floor(256*Math.max(0, Math.min(.999999,1+db/range)));
         }
     }
@@ -44,7 +61,7 @@ function geometryView(host, key) {
         'Detail from the full solution. All surrounding sites remain in the calculation.',
         loops ? '0.52 × 0.48 m loop with a feed on the lower rail.' : 'The 0.92 m driven strip sits below 0.84 and 0.78 m directors.'] : station ? [
         '16 crossed dipoles share one continuous 5 × 5 m screen. Adjacent tiles are separated by 15 cm.',
-        '48 continuous screens separated by 15 cm gaps. The first tile is driven. Choose Fit for the entire station.',
+        '48 continuous screens separated by 15 cm gaps. Choose Fit for the entire station.',
         'One crossed dipole cropped from the full tile, with 1.25 m of screen. Feed heights are 432.5 and 442.5 mm.'] :
         vivaldi ? ['Three tapered slots on a 125 mm pitch. Only metal above the ground plane is shown. The mouths reach 350 mm above the ground plane.',
         'Seven groups of three elements on 500 mm tile centres. The infinite ground plane is implicit.',
@@ -105,7 +122,8 @@ function geometryView(host, key) {
         draw();
     }
     function draw() {
-        probe.textContent = info;
+        if (field?.active) updatePhase();
+        probe.textContent = field?.active ? phaseInfo : info;
         const w = canvas.width = drag ? 640 : auto ? 920 : 1320;
         const h = canvas.height = w * 0.69 | 0;
         const image = ctx.createImageData(w,h);
@@ -138,7 +156,7 @@ function geometryView(host, key) {
                 if (Math.abs(det)<.001) continue;
                 const du=(cy-ay)/det, dv=(ay-by)/det;
                 const sample = station ? start+n-first : f[3];
-                const rgb = turbo[sections ? 30 + (model.s[sample]*83)%206 : levels[sample]];
+                const rgb = (field?.active ? diverging : turbo)[sections ? 30 + (model.s[sample]*83)%206 : levels[sample]];
                 const mesh = wire;
                 for (let j=top;j<=bottom;j++) {
                     let u=du*(left-ax)+(ax-cx)*(j-ay)/det;
@@ -241,20 +259,25 @@ function geometryView(host, key) {
     spectrum.append(ramp);
     const probe = panel.querySelector('.probe');
     panel.hidden = sections;
-    const info = sections ? '' : (jet ? 'Full MoM peak ' : 'Peak ')+model.peak.toPrecision(4)+' A/m · Pause to sample';
+    let info = sections ? '' : (jet ? 'Full MoM peak ' : 'Peak ')+model.peak.toPrecision(4)+' A/m · Pause to sample';
     probe.textContent = info;
     function inspectSurface(event) {
         if (sections || !picked) return;
         const bounds = canvas.getBoundingClientRect();
         const i = Math.floor((event.clientX-bounds.left)*canvas.width/bounds.width);
         const j = Math.floor((event.clientY-bounds.top)*canvas.height/bounds.height);
-        const value = J[picked[j*canvas.width+i]];
+        const value = (field?.active ? instant : J)[picked[j*canvas.width+i]];
         probe.textContent = value === undefined ? info :
-            value.toPrecision(4)+' A/m  ·  '+(value ? (20*Math.log10(value/model.peak)).toFixed(2) : '−∞')+' dB rel. peak';
+            value.toPrecision(4)+' A/m  ·  '+(value ? (20*Math.log10(Math.abs(value)/peak)).toFixed(2) : '−∞')+' dB rel. peak';
     }
     const selector = panel.querySelector('select');
     for (const d of [40,60,65,75,90,120,140]) selector.add(new Option(d+' dB',d,false,d===range));
+    const phaseInfo = 'Blue −  ·  Orange +   /   instantaneous component in A/m';
     function ticks() {
+        if (field?.active) {
+            panel.querySelector('.ticks').innerHTML = '<span>− peak</span><span>below −'+range+' dB</span><span>+ peak</span>';
+            return;
+        }
         panel.querySelector('.ticks').innerHTML = [1,.75,.5,.25,0].map(x=>
             '<span>'+(x ? '−'+(x*range) : '0 dB')+'</span>').join('');
     }
@@ -274,6 +297,7 @@ function geometryView(host, key) {
         compare.onchange = () => {
             const bytes = Uint8Array.from(atob(model[compare.value]), c => c.charCodeAt(0));
             J = new Float32Array(bytes.buffer);
+            field.use(compare.value);
             rescale();
             draw();
         };
@@ -283,7 +307,7 @@ function geometryView(host, key) {
     if (station) {
         tileControl.textContent = 'Tile ';
         const select = document.createElement('select');
-        for (let i=0;i<48;i++) select.add(new Option(i===0 ? '1 · driven' : i+1,i));
+        for (let i=0;i<48;i++) select.add(new Option(i+1,i));
         select.onchange=()=>{tile=Number(select.value);preset(mode);};
         tileControl.append(select);
         choices.after(tileControl);
@@ -294,14 +318,15 @@ function geometryView(host, key) {
     const spin = document.createElement('button');
     host.querySelector('.tools').prepend(spin);
     function tick(now) {
-        if (!auto || !visible || document.hidden) { loop = 0; return; }
+        if ((!auto && !field?.playing) || !visible || document.hidden) { loop = 0; return; }
         if (now - last >= (station && mode === 1 ? 95 : 60)) {
             const dt = last ? Math.min((now-last)/1000, .35) : 0;
             last = now;
-            if (vivaldi || line) {
+            if (field?.playing) field.advance(dt);
+            if (auto && (vivaldi || line)) {
                 phase += dt*.16;
                 yaw = (vivaldi ? 1.28 : .43) + .36*Math.sin(phase);
-            } else {
+            } else if (auto) {
                 yaw += dt*.075;
             }
             draw();
@@ -311,9 +336,10 @@ function geometryView(host, key) {
     function syncSpin() {
         cancelAnimationFrame(loop);
         last = 0;
+        spin.setAttribute('aria-label',auto ? 'Pause rotation' : 'Rotate model');
         spin.textContent = auto ? 'Pause' : 'Rotate';
         spin.setAttribute('aria-pressed', String(auto));
-        if (auto && visible && !document.hidden) loop = requestAnimationFrame(tick);
+        if ((auto || field?.playing) && visible && !document.hidden) loop = requestAnimationFrame(tick);
     }
     function stopSpin() {
         if (!auto) return;
@@ -330,6 +356,33 @@ function geometryView(host, key) {
         visible = entries[0].isIntersecting;
         syncSpin();
     });
+    if (!sections) field = fieldControls(host,key,drive,()=>{
+        if (station) selectDrive();
+        const palette = field.active ? diverging : turbo;
+        palette.forEach((rgb,i)=>{
+            gradient.fillStyle = 'rgb('+rgb.join(',')+')';
+            gradient.fillRect(i,0,1,1);
+        });
+        if (!jet) panel.querySelector('b').textContent = field.active ? 'Instantaneous J' : 'Surface |J|';
+        if (!field.active) rescale();
+        ticks();
+        syncSpin();
+        refresh();
+    });
+    function selectDrive() {
+        if (field.wide && !model.wideJ) {
+            const bytes = Uint8Array.from(atob(fieldViews[key].wideMagnitude), c=>c.charCodeAt(0));
+            model.wideJ = new Float32Array(bytes.buffer);
+            model.widePeak = model.wideJ.reduce((m,x)=>Math.max(m,x),0);
+        }
+        J = field.wide ? model.wideJ : model.J;
+        peak = field.wide ? model.widePeak : model.peak;
+        field.use(field.wide ? 'all' : 'amps');
+        info = 'Peak '+peak.toPrecision(4)+' A/m · Pause to sample';
+        panel.querySelector('.drive').textContent = field.wide ?
+            '170 MHz · 1 V on 768 odd ports, even ports at 0 V' : drive;
+    }
+    if (station) { selectDrive(); rescale(); }
     observer.observe(canvas);
     document.addEventListener('visibilitychange',syncSpin);
     host.stopView = () => {

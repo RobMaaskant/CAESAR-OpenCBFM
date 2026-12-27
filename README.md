@@ -1,8 +1,12 @@
 # CAESAR OpenCBFM
 
-## Large-scale antenna arrays.
+## Large-scale electromagnetics. *Fewer unknowns.*
 
-Compute mutual coupling, surface currents and radiation patterns for finite arrays of perfectly conducting antennas. OpenCBFM uses the characteristic basis function method to reduce the electric field integral equation built with the OpenMoM kernel. MATLAB controls the simulation. Native C++ workers and a MEX kernel perform the block calculations.
+From antennas installed on aircraft to entire radio telescope stations. Build your own accelerated electromagnetic simulator using AI coding agents and the Characteristic Basis Function Method.
+
+Open [the interactive site](docs/index.html) locally. Choose **Animate J** to follow a signed current component through one cycle, or **Array beam** to compare the station driven by one tile and by all 48. See [field display conventions](docs/API.md#interactive-fields).
+
+Compute mutual coupling, surface currents and radiation patterns for finite arrays and other perfectly conducting structures. OpenCBFM uses the characteristic basis function method to reduce the electric field integral equation built with the OpenMoM kernel. MATLAB controls the simulation. Native C++ workers and a MEX kernel perform the block calculations.
 
 **[Start here](START_HERE.md) · [Solver manual](MANUAL.md) · [Illustrated guide](docs/OpenCBFM-EM-Guide.pdf) · [Accuracy and runtime](docs/OpenCBFM-Validation.pdf)**
 
