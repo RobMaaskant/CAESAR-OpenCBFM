@@ -126,3 +126,14 @@ tbody tr:hover{background:#14334b}
 
 .hero .three p{margin:8px 0;font-size:14px}
 .hero .three .probe{font-size:13px}
+
+.overlayMode .viewButtons,.overlayMode .surfaceScale .scaleRow:first-child,.overlayMode .fitView{display:none}
+.fieldTabs{display:grid;grid-template-columns:repeat(4,1fr)}
+.three .fieldTabs button{padding:7px 3px}
+@media(max-width:550px){.fieldTabs{grid-template-columns:1fr 1fr}}
+
+.three:not(.overlayMode) .patternSize{display:none}
+.three .patternSize{margin-left:8px}
+.patternSize input{width:93px;accent-color:var(--a);vertical-align:middle}
+
+.three:not(.overlayMode) .extent{display:none}

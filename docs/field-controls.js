@@ -5,21 +5,42 @@ function fieldControls(host, key, drive, onChange) {
     const bar = document.createElement('div');
     bar.className = 'fieldBar';
     bar.innerHTML = '<div class="fieldTabs"><button>Magnitude</button><button>Animate J</button><button>' +
-        (plate ? 'RCS' : key === 'aircraft' ? 'Radiation pattern' : 'Array beam') + '</button></div>' +
+        (plate ? '2D RCS' : '2D cuts') + '</button><button>' + (plate ? '3D RCS' : '3D pattern') + '</button></div>' +
         '<div class="phaseRow" hidden><button>Freeze</button><select aria-label="Current component">' +
         '<option>Jx</option><option>Jy</option><option>Jz</option></select>' +
         '<input type="range" min="0" max="360" value="0" aria-label="Electrical phase"><output>0°</output></div>';
+    host.classList.remove("overlayMode","showBeam");
     host.prepend(bar);
     const chart = document.createElement('div');
     chart.className = 'beamChart';
     chart.hidden = true;
-    chart.innerHTML = (station ? '<select aria-label="Station excitation"><option>All 48 tiles in phase</option><option>First tile only</option></select>' : '') +
+    chart.innerHTML = (station ? '<select aria-label="Station excitation"><option>48 tiles · broadside</option><option>First tile only</option></select>' : '') +
         '<canvas width="1120" height="760" role="img"></canvas><p></p><input type="range" min="0" max="360" value="180" aria-label="Cut angle"><small></small>';
     bar.after(chart);
-    const [mag, animate, beam, freeze] = bar.querySelectorAll('button');
+    const [mag, animate, beam, overlay, freeze] = bar.querySelectorAll('button');
     const slider = bar.querySelector('input'), axis = bar.querySelector('select');
     const phaseText = bar.querySelector('output');
     const state = {active:false, playing:false, angle:0, axis:data.axis};
+    state.fullSphere = key==='aircraft';
+    if (state.fullSphere) {
+        const extent=document.createElement('label');
+        extent.className='extent';
+        extent.innerHTML='<select aria-label="Pattern coverage"><option>Full sphere</option><option>Upper hemisphere</option></select>';
+        bar.append(extent);
+        extent.querySelector('select').onchange=e=>{
+            state.fullSphere=e.target.selectedIndex===0;
+            onChange();
+        };
+    }
+    state.radius=1;
+    const size=document.createElement('label');
+    size.className='patternSize';
+    size.innerHTML='Pattern size <input aria-label="Pattern size" type="range" min="45" max="120" value="100">';
+    bar.append(size);
+    size.querySelector('input').oninput=e=>{
+        state.radius=Number(e.target.value)/100;
+        onChange();
+    };
     axis.selectedIndex = state.axis;
     const cache = {};
     let solution = 'amps';
@@ -39,9 +60,17 @@ function fieldControls(host, key, drive, onChange) {
         freeze.textContent = value ? 'Freeze' : 'Play';
         onChange();
     }
+    let currentDrive=1, patternDrive=0;
     function choose(button) {
+        state.overlay = button===overlay;
+        state.pattern = state.overlay || button===beam;
+        if (source) {
+            source.selectedIndex = state.pattern ? patternDrive : currentDrive;
+            state.wide = source.selectedIndex===0;
+        }
+        host.classList.toggle('overlayMode',state.overlay);
         state.active = button === animate;
-        for (const b of [mag,animate,beam]) b.setAttribute('aria-pressed',String(b===button));
+        for (const b of [mag,animate,beam,overlay]) b.setAttribute('aria-pressed',String(b===button));
         host.classList.toggle('showBeam',button===beam);
         chart.hidden = button!==beam;
         bar.querySelector('.phaseRow').hidden = !state.active;
@@ -50,7 +79,7 @@ function fieldControls(host, key, drive, onChange) {
         play(state.active);
     }
     mag.setAttribute('aria-pressed','true');
-    for (const b of [mag,animate,beam]) b.onclick=()=>choose(b);
+    for (const b of [mag,animate,beam,overlay]) b.onclick=()=>choose(b);
     freeze.onclick=()=>play(!state.playing);
     slider.oninput=()=>{state.angle=Number(slider.value);state.advance(0);play(false);};
     axis.onchange=()=>{state.axis=axis.selectedIndex;onChange();};
@@ -101,9 +130,11 @@ function fieldControls(host, key, drive, onChange) {
         label.textContent='Drive ';
         label.append(source);
         bar.querySelector('.fieldTabs').after(label);
-        source.selectedIndex = host.id==='station' ? 0 : 1;
+        source.selectedIndex = currentDrive;
         state.wide = source.selectedIndex===0;
         source.onchange=()=>{
+            if (state.pattern) patternDrive=source.selectedIndex;
+            else currentDrive=source.selectedIndex;
             state.wide = source.selectedIndex===0;
             if (!chart.hidden) plot();
             onChange();

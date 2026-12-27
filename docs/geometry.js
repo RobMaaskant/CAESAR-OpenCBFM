@@ -3,6 +3,7 @@
 // visible in the correct order, including on browsers without WebGL.
 function geometryView(host, key) {
     host.stopView?.();
+    host.classList.remove("overlayMode","showBeam");
     const sections = key === 'airframe';
     const jet = sections || key === 'aircraft';
     const loops = key === 'loops';
@@ -29,6 +30,7 @@ function geometryView(host, key) {
         key === 'PerturbedInfArray' ? '1 GHz · centre tile repeated at broadside' :
         '1 GHz · first voltage drive, 21 ports';
     let range = slots || sections ? 75 : model.span;
+    let surface = null, returnView;
     let peak = model.peak, field;
     const instant = new Float32Array(J.length);
     const diverging = Array.from({length:257},(_,i)=>{
@@ -83,7 +85,7 @@ function geometryView(host, key) {
     let picked = null, tile = 0;
     let mode = 0, yaw, tilt, zoom, faces, offsets, centre, span, drag, frame;
     function preset(index) {
-        mode = index;
+        mode = surface ? (station || line || vivaldi ? 1 : 0) : index;
         phase = 0;
         zoom = station && mode === 1 ? 1.25 ** 2 : 1;
         yaw = vivaldi ? 1.28 : line ? 0.43 : -0.65;
@@ -93,6 +95,7 @@ function geometryView(host, key) {
         if (station && mode === 1) tilt = 0.66;
         if (jet && mode >= 2) tilt = mode === 2 ? .18 : -.22;
         if (station && mode === 2) tilt = 0.32;
+        if (surface) { tilt = station ? .31 : .35; zoom=1; }
         offsets = station ? elements.slice(mode===1 ? 0 : tile*16, mode===1 ? 768 : tile*16+(mode===2 ? 1 : 16)) : [[0,0]];
         centre = jet ? [[19.735,0,1],[19.735,0,0],[10.18,0,2.4],[15.4,-5.5,-1.7]][mode] : aperture ? (loops ? [0,.22,.50] : [0,0,.84]) : station ? [[2.575,2.575,.21],[0,0,.2],[.7,.7,.24]][mode] :
             slots ? [.53125,.46875,.15] : [0,0,plate ? 0 : line || custom ? .33 : .17];
@@ -118,20 +121,23 @@ function geometryView(host, key) {
         }
         [...choices.children].forEach((el,i) => el.setAttribute('aria-pressed',mode===i));
         host.querySelector('.caption').textContent = notes[mode] || notes[0];
+        if (surface) describeSurface();
         if (station) tileControl.hidden = mode === 1;
         draw();
     }
+    const metal = [183,208,228];
     function draw() {
         if (field?.active) updatePhase();
-        probe.textContent = field?.active ? phaseInfo : info;
+        probe.textContent = surface ? (plate ? 'Relative bistatic RCS · see 2D cuts for dBsm' : 'Relative field · centroid approximation') : field?.active ? phaseInfo : info;
         const w = canvas.width = drag ? 640 : auto ? 920 : 1320;
         const h = canvas.height = w * 0.69 | 0;
         const image = ctx.createImageData(w,h);
         const pixels = new Uint32Array(image.data.buffer);
         const depth = new Float32Array(w*h).fill(-Infinity);
-        picked = !drag && !auto ? new Int32Array(w*h).fill(-1) : null;
+        picked = !surface && !drag && !auto ? new Int32Array(w*h).fill(-1) : null;
         const cs = Math.cos(yaw), sn = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
-        const s = w * zoom / span;
+        const s = w * zoom / span * (surface ? (jet ? .93 : station ? .81 : .76) : 1);
+        const mid = surface ? h*(field.fullSphere ? .52 : .745) : h/2;
         for (let i=0; i<v.length; i++) {
             const x = v[i][0], y = v[i][1], z = v[i][2]-centre[2];
             xyz[3*i] = s * (cs*x+sn*y);
@@ -140,7 +146,7 @@ function geometryView(host, key) {
         }
         for (let k=0; k<offsets.length; k++) {
             const x=offsets[k][0]-centre[0], y=offsets[k][1]-centre[1];
-            const ox=w/2+s*(cs*x+sn*y), oy=h/2-s*st*(cs*y-sn*x), oz=s*ct*(sn*x-cs*y);
+            const ox=w/2+s*(cs*x+sn*y), oy=mid-s*st*(cs*y-sn*x), oz=s*ct*(sn*x-cs*y);
             if (station && (ox < -s || ox>w+s || oy< -s || oy>h+s)) continue;
             const site = mode===1 ? k : tile*16+k;
             const [first,end,start] = station ? cells[site] : [0,faces.length,0];
@@ -156,7 +162,7 @@ function geometryView(host, key) {
                 if (Math.abs(det)<.001) continue;
                 const du=(cy-ay)/det, dv=(ay-by)/det;
                 const sample = station ? start+n-first : f[3];
-                const rgb = (field?.active ? diverging : turbo)[sections ? 30 + (model.s[sample]*83)%206 : levels[sample]];
+                const rgb = surface ? metal : (field?.active ? diverging : turbo)[sections ? 30 + (model.s[sample]*83)%206 : levels[sample]];
                 const mesh = wire;
                 for (let j=top;j<=bottom;j++) {
                     let u=du*(left-ax)+(ax-cx)*(j-ay)/det;
@@ -167,11 +173,25 @@ function geometryView(host, key) {
                         if (z<depth[at]) continue;
                         depth[at]=z;
                         let shade=1;
+                        if(surface) shade=.48+.51*Math.min(1,Math.abs(det)/(Math.abs(det)+.4*Math.abs((bx-ax)*(cz-az)-(cx-ax)*(bz-az))));
                         if(mesh && Math.min(u,q,1-u-q)<.027) shade*=.48;
                         if (picked) picked[at] = sample;
                         pixels[at]=0xff000000 | (rgb[2]*shade<<16) | (rgb[1]*shade<<8) | (rgb[0]*shade|0);
                     }
                 }
+            }
+        }
+        if (surface) {
+            const z=(jet?2.3:station ? .48:plate?0:centre[2])-centre[2];
+            const size = (station ? .46 : jet ? (field.fullSphere ? .3 : .36) : .39)*field.radius;
+            const structure = pixels.slice();
+            surface.render(pixels,depth,w,h,w/2,mid-s*ct*z,s*st*z,w*zoom*size,cs,sn,ct,st);
+            // Keep the conducting surface visible under overlapping lobes.
+            for(let i=0;i<pixels.length;i++) {
+                const a=structure[i], b=pixels[i];
+                if (!a || a===b) continue;
+                const mix = shift=>Math.round(.76*((a>>>shift)&255)+.24*((b>>>shift)&255));
+                pixels[i]=0xff000000|(mix(16)<<16)|(mix(8)<<8)|mix(0);
             }
         }
         ctx.putImageData(image,0,0);
@@ -216,6 +236,7 @@ function geometryView(host, key) {
     tools[2].onclick=()=>preset(mode);
     if (station) {
         const fit = document.createElement('button');
+        fit.className='fitView';
         fit.textContent = 'Fit';
         fit.onclick = () => { preset(1); zoom = 1; refresh(); };
         host.querySelector('.tools').append(fit);
@@ -274,6 +295,10 @@ function geometryView(host, key) {
     for (const d of [40,60,65,75,90,120,140]) selector.add(new Option(d+' dB',d,false,d===range));
     const phaseInfo = 'Blue −  ·  Orange +   /   instantaneous component in A/m';
     function ticks() {
+        if (surface) {
+            panel.querySelector('.ticks').innerHTML = [1,.75,.5,.25,0].map(x=>'<span>'+(-x*surface.floor)+' dB</span>').join('');
+            return;
+        }
         if (field?.active) {
             panel.querySelector('.ticks').innerHTML = '<span>− peak</span><span>below −'+range+' dB</span><span>+ peak</span>';
             return;
@@ -358,17 +383,34 @@ function geometryView(host, key) {
     });
     if (!sections) field = fieldControls(host,key,drive,()=>{
         if (station) selectDrive();
+        if (field.overlay) {
+            const target = field.fullSphere ? 'sphere' : field.wide ? 'wide' : key;
+            if (!surface) returnView = {mode,yaw,tilt,zoom,phase};
+            const entering = !surface;
+            if (surface?.key !== target) surface = radiationMesh(target);
+            if (entering) preset(mode);
+            describeSurface();
+            panel.querySelector('.drive').textContent = jet ? '30 MHz · full MoM · 1 V blade' : station && field.wide ? '170 MHz · 768 odd ports driven in phase' : drive;
+        } else if (surface) {
+            surface=null;
+            preset(returnView.mode);
+            ({yaw,tilt,zoom,phase}=returnView);
+        }
         const palette = field.active ? diverging : turbo;
         palette.forEach((rgb,i)=>{
             gradient.fillStyle = 'rgb('+rgb.join(',')+')';
             gradient.fillRect(i,0,1,1);
         });
-        if (!jet) panel.querySelector('b').textContent = field.active ? 'Instantaneous J' : 'Surface |J|';
+        if (!jet) panel.querySelector('b').textContent = surface ? 'Relative pattern' : field.active ? 'Instantaneous J' : 'Surface |J|';
         if (!field.active) rescale();
         ticks();
         syncSpin();
         refresh();
     });
+    function describeSurface() {
+        host.querySelector('.caption').textContent = (field.fullSphere ? 'Full sphere' : 'Upper hemisphere') +
+            ' · radius and colour show dB relative to the sampled peak. Grey shows the structure.';
+    }
     function selectDrive() {
         if (field.wide && !model.wideJ) {
             const bytes = Uint8Array.from(atob(fieldViews[key].wideMagnitude), c=>c.charCodeAt(0));

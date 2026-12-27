@@ -13,6 +13,8 @@
 <script defer src="airframe.js"></script>
 <script defer src="fields.js"></script>
 <script defer src="field-controls.js"></script>
+<script defer src="patterns.js"></script>
+<script defer src="radiation.js"></script>
 <script defer src="geometry.js"></script>
 <script defer src="app.js"></script>
 <script defer src="projects.js"></script>
@@ -80,7 +82,7 @@
 <a class="link" href="../validation/DENSE_LOOPS.md">Reproduce the test ↗</a>
 <a class="link" href="../validation/dense_loops.mat">Port matrices ↓</a>
 <h3>Does halving the mesh spacing help?</h3>
-<p>For a one-metre plate, the relative error in the two complex centre cuts falls from 2.39% with 1,160 RWGs to 1.86% with 4,720. Both reductions retain 44 modes. CBFM and direct MoM sample exactly the same side of each triangle boundary.</p>
+<p>For a one-metre plate, the relative error in the paired centre traces falls from 1.83% with 1,160 RWGs to 1.54% with 4,720. Both reductions retain 44 modes. At each mesh crossing we average the complex currents from adjacent triangles before taking magnitudes. The download includes the one-sided samples.</p>
 <a class="link" href="plate.pdf">Compare both cuts ↗</a>
 <a class="link" href="../validation/plate_meshes.mat">Complex samples ↓</a>
 <h3>How long does each case take?</h3>

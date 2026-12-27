@@ -4,7 +4,7 @@
 
 From antennas installed on aircraft to entire radio telescope stations. Build your own accelerated electromagnetic simulator using AI coding agents and the Characteristic Basis Function Method.
 
-Open [the interactive site](docs/index.html) locally. Choose **Animate J** to follow a signed current component through one cycle, or **Array beam** to compare the station driven by one tile and by all 48. See [field display conventions](docs/API.md#interactive-fields).
+Open [the interactive site](docs/index.html) locally. Choose **Animate J** to follow a signed current component through one cycle, or **3D pattern** to rotate the radiation surface with the antenna. Station currents start with the first tile driven. The patterns start with all 48 tiles driven at broadside. See [field display conventions](docs/API.md#interactive-fields).
 
 Compute mutual coupling, surface currents and radiation patterns for finite arrays and other perfectly conducting structures. OpenCBFM uses the characteristic basis function method to reduce the electric field integral equation built with the OpenMoM kernel. MATLAB controls the simulation. Native C++ workers and a MEX kernel perform the block calculations.
 
