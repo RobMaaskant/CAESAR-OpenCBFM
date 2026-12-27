@@ -137,3 +137,8 @@ tbody tr:hover{background:#14334b}
 .patternSize input{width:93px;accent-color:var(--a);vertical-align:middle}
 
 .three:not(.overlayMode) .extent{display:none}
+
+.origins{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(28px,6vw,88px);align-items:start}
+.origins p:first-child{margin-top:0}
+.origins .lineage{border-left:2px solid var(--a);padding-left:16px;font-size:14px}
+@media(max-width:850px){.origins{grid-template-columns:1fr}}

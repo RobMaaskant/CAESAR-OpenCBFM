@@ -102,10 +102,16 @@ To extend a case with a coding agent, open the repository and ask it to read [AG
 
 > Compare the single-level and two-level Vivaldi models. Plot angular field error for both polarizations and explain why an accurate impedance matrix alone does not guarantee accurate fields. Use the same sampling grid and report the worst drive, units and limitations.
 
+## From radio astronomy to an antenna on an aircraft
+
+How do 768 crossed dipoles respond to a signal from the sky? Rob Maaskant and collaborators studied how antennas interact in large arrays during the LOFAR and EMBRACE projects. His doctoral research at ASTRON, the Netherlands Institute for Radio Astronomy, led to the 2010 Eindhoven University of Technology dissertation [*Analysis of Large Antenna Systems*](https://doi.org/10.6100/IR674892). Appendix F describes the earlier CAESAR software.
+
+OpenCBFM adapts parts of the CAESAR 2.5 implementation and incorporates an OpenMoM integration kernel. The earlier CAESAR distribution displays “Copyright by ASTRON”. See the [source acknowledgements](ACKNOWLEDGEMENTS.txt).
+
+More than 15 years later, AI coding agents helped extend those methods to a different question. How does an aircraft change the radiation of a small antenna above its cabin? The [aircraft study](examples/aircraft/README.md), prompt-driven projects and interactive 3D views are later developments. Compare the aircraft currents with direct MoM, then switch to the telescope to see what changes when 48 tiles are driven in phase.
+
 ## Develop and cite
 
 For version 0.1.0, see the [release notes](CHANGELOG.md).
 
 Read [the contribution guide](CONTRIBUTING.md) and [citation metadata](CITATION.cff). Cite the exact commit used for a study. The license files cover original [software under MIT](LICENSE) and [educational material under CC BY 4.0](LICENSE-DOCUMENTATION). Preserve the [OpenMoM notice](src/buildmomblock/OpenMoM-LICENSE.txt) and [research acknowledgement](ACKNOWLEDGEMENTS.txt). Third-party rights remain with their holders.
-
-The LOFAR and EMBRACE examples build on doctoral research conducted at ASTRON, the Netherlands Institute for Radio Astronomy.

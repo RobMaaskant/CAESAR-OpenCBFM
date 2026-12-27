@@ -42,7 +42,7 @@ for link in re.findall(r'(?:src|href)="([^"]+)"', html):
     if link.startswith("#"):
         if len(link) > 1 and f'id="{link[1:]}"' not in html:
             raise ValueError(link)
-    elif link != project and not link.startswith(project + "/") and not (site / link.split("#", 1)[0]).is_file():
+    elif link not in (project, "https://doi.org/10.6100/IR674892") and not link.startswith(project + "/") and not (site / link.split("#", 1)[0]).is_file():
         raise ValueError(link)
 assert f"/releases/download/{tag}/" in html
 (site / ".nojekyll").touch()
