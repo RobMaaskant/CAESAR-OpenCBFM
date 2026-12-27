@@ -1,0 +1,39 @@
+name: Publish versioned website
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type the published release tag to deploy
+        required: true
+        type: string
+permissions: {}
+jobs:
+  build:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && inputs.confirm == 'v0.1.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/v0.1.0
+          persist-credentials: false
+      - name: Check published download
+        run: curl --fail --location --silent --show-error --output /dev/null https://github.com/RobMaaskant/CAESAR-OpenCBFM/releases/download/v0.1.0/CAESAR-OpenCBFM-0.1.0.zip
+      - run: python3 tools/build_pages.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && inputs.confirm == 'v0.1.0'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

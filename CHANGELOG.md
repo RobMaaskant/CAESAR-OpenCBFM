@@ -1,15 +1,11 @@
 # Changes
 
-## 26 December 2026 · Numerical checks and examples
+## 0.1.0
 
-- Added 3D surface currents for seven models and removed artificial lines inside the continuous station screens.
-- Added a seven-site MATLAB tutorial, direct MoM overlay and offline 3D mesh views.
-- Reproduced all seven cases at cac3771 and recorded per-quantity differences, passivity checks and elapsed times.
-- Added the [guide supplement](docs/OpenCBFM-Validation.pdf) and linked each experiment to its measured time. Recorded the test computer and solver environment.
+- Explore a blade antenna on a curved airframe. Compare iterative CBFM with direct MoM on the same mesh and inspect the feed impedance and surface currents.
+- Compare a single driven tile with broadside excitation of the full 48-tile station. Rotate 3D radiation patterns with the geometry and animate signed current components over one cycle.
+- Adapt five prompt-driven projects and seven reference cases. Check a small model against direct MoM before scaling up.
+- Use reciprocal integration and inspect the dense-loop passivity study and two plate meshes. The archived seven-case times predate the integration change.
+- Run the seven-site tutorial and check saved results, reference hashes and port passivity.
 
-## Initial implementation
-
-- Preserved the seven reference cases, native solver, scientific guide and reference data.
-- Normalized MATLAB and native source formatting.
-- Added a combined saved-data check with an optional native rebuild and seven-site regression.
-- Added an offline station map, research prompts, figure explorer and coding-agent instructions.
+See the [solver manual](MANUAL.md), [validation notes](VALIDATION.md) and [interactive display conventions](docs/API.md).

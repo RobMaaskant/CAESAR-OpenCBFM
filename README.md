@@ -4,7 +4,7 @@
 
 From antennas installed on aircraft to entire radio telescope stations. Build your own accelerated electromagnetic simulator using AI coding agents and the Characteristic Basis Function Method.
 
-Open [the interactive site](docs/index.html) locally. Choose **Animate J** to follow a signed current component through one cycle, or **3D pattern** to rotate the radiation surface with the antenna. Station currents start with the first tile driven. The patterns start with all 48 tiles driven at broadside. See [field display conventions](docs/API.md#interactive-fields).
+Download and extract the ZIP, then open `docs/index.html` in a browser. Choose **Animate J** to follow a signed current component through one cycle, or **3D pattern** to rotate the radiation surface with the antenna. Station currents start with the first tile driven. The patterns start with all 48 tiles driven at broadside. See [field display conventions](docs/API.md#interactive-fields).
 
 Compute mutual coupling, surface currents and radiation patterns for finite arrays and other perfectly conducting structures. OpenCBFM uses the characteristic basis function method to reduce the electric field integral equation built with the OpenMoM kernel. MATLAB controls the simulation. Native C++ workers and a MEX kernel perform the block calculations.
 
@@ -103,6 +103,8 @@ To extend a case with a coding agent, open the repository and ask it to read [AG
 > Compare the single-level and two-level Vivaldi models. Plot angular field error for both polarizations and explain why an accurate impedance matrix alone does not guarantee accurate fields. Use the same sampling grid and report the worst drive, units and limitations.
 
 ## Develop and cite
+
+For version 0.1.0, see the [release notes](CHANGELOG.md).
 
 Read [the contribution guide](CONTRIBUTING.md) and [citation metadata](CITATION.cff). Cite the exact commit used for a study. The license files cover original [software under MIT](LICENSE) and [educational material under CC BY 4.0](LICENSE-DOCUMENTATION). Preserve the [OpenMoM notice](src/buildmomblock/OpenMoM-LICENSE.txt) and [research acknowledgement](ACKNOWLEDGEMENTS.txt). Third-party rights remain with their holders.
 

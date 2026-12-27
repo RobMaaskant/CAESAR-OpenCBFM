@@ -18,3 +18,5 @@ __pycache__/
 .idea/
 *.log
 !validation/TSA112/TSA112-run.log
+
+/_site/

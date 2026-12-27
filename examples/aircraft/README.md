@@ -27,7 +27,7 @@ The relative residual against the compressed operator was 6.41e-5. Applying the 
 
 ## Geometry
 
-Use the [Boeing airport planning drawing, §2.2.11](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737_RevA.pdf#page=59) for the length of 39.47 m and span of 34.32 m without winglets. The [illustrative three-view drawing](https://commons.wikimedia.org/wiki/File:Boeing_737-800_v1.0.png) helped locate the engines and interpret the silhouette. Neither drawing is bundled. The MATLAB generators create an approximate research geometry. The antenna and operating frequency are illustrative.
+Use the [Boeing airport planning drawing, §2.2.11](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737_RevA.pdf#page=59) for the length of 39.47 m and span of 34.32 m without winglets. The [illustrative three-view drawing](https://commons.wikimedia.org/wiki/File:Boeing_737-800_v1.0.png) by Julien.scavini ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)) helped locate the engines and interpret the silhouette. Neither drawing is bundled. The MATLAB generators create an approximate research geometry. The antenna and operating frequency are illustrative.
 
 The curved version interpolates squared radius along the fuselage axis and samples elliptical sections. The number of points around each end decreases towards the pole. Cambered wings and stabilizers are thin sheets. The vertical fin is planar. Open nacelles connect through pylons. There are no windows, landing gear, internal structures, dielectric materials or ground plane. The blade is 0.36 m wide and 1.2 m high, starting 10 m aft of the nose. A 1 V delta gap drives a line 0.3 m above the skin. Four edge currents with consistent orientation sum to the feed current on the fine mesh.
 

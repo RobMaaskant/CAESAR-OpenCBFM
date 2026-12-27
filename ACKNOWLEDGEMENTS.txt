@@ -2,3 +2,8 @@ OpenCBFM | Research acknowledgement
 
 The LOFAR and EMBRACE examples build on doctoral research conducted at ASTRON,
 the Netherlands Institute for Radio Astronomy.
+
+The names ASTRON, LOFAR and EMBRACE identify the research context.
+No institutional endorsement is implied. See examples/aircraft/README.md
+for the airframe references and src/buildmomblock/OpenMoM-LICENSE.txt
+for the OpenMoM notice. The project licenses apply to original work only.

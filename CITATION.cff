@@ -5,11 +5,17 @@ message: "Please cite the software version you used. Include the archived versio
 authors:
   - family-names: Maaskant
     given-names: Rob
+    affiliation: "Chalmers University of Technology"
+version: "0.1.0"
 repository-code: "https://github.com/RobMaaskant/CAESAR-OpenCBFM"
 license: MIT
 abstract: >-
-  A MATLAB implementation of the characteristic basis function method for conducting structures and finite arrays, with native EFIE kernels and numerical reference cases.
+  A MATLAB implementation of the characteristic basis function method for conducting structures and finite arrays, with native EFIE kernels, interactive radiation patterns and direct method of moments comparisons. Original software uses MIT and original documentation uses CC BY 4.0. Third-party terms are preserved.
 keywords:
   - computational electromagnetics
   - antenna arrays
   - characteristic basis function method
+
+  - method of moments
+  - adaptive cross approximation
+  - MATLAB
