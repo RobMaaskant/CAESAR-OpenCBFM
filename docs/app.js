@@ -40,9 +40,12 @@ function chooser(id, names, select) {
     names.forEach((name, i) => {
         const button = document.createElement('button');
         button.textContent = name;
-        button.onclick = () => {
+        button.onclick = event => {
             for (const other of group.children) other.setAttribute('aria-pressed', other === button);
             select(i);
+            if (event.isTrusted && (id === 'designs' || id === 'choices')) {
+                countOpenCBFM('study', id === 'designs' ? byId('report').href.split('/').pop().split('.')[0] : byId('case').textContent);
+            }
         };
         group.append(button);
     });
@@ -83,6 +86,7 @@ byId('copy').onclick = async () => {
     try {
         await navigator.clipboard.writeText(text);
         byId('info').textContent = 'Copied';
+        countOpenCBFM('copy', byId('case').textContent);
     } catch {
         window.prompt('Copy the complete prompt', text);
     }

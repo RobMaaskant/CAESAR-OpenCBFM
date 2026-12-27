@@ -4,6 +4,7 @@ function copyBrief(button, source, status) {
         try {
             await navigator.clipboard.writeText(text);
             byId(status).textContent = ' Copied';
+            countOpenCBFM('copy', button === 'copyStart' ? 'starter' : byId('report').href.split('/').pop().split('.')[0]);
         } catch {
             window.prompt('Copy the complete prompt', text);
         }
