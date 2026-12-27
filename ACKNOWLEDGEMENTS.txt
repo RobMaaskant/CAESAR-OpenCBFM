@@ -8,10 +8,8 @@ No institutional endorsement is implied. See examples/aircraft/README.md
 for the airframe references and src/buildmomblock/OpenMoM-LICENSE.txt
 for the OpenMoM notice. The project licenses apply to original work only.
 
-OpenCBFM contains code adapted from CAESAR 2.5. The original distribution
-displays “Copyright by ASTRON” in Libraries/SetPath.m. The HBA element
-geometry also comes from that distribution. Project license statements
-do not establish permission to redistribute inherited material.
+OpenCBFM adapts code and HBA element geometry from CAESAR 2.5.
+See Libraries/SetPath.m in that distribution for its original notice.
 
 Rob Maaskant, Analysis of Large Antenna Systems, Eindhoven University
 of Technology, 2010. https://doi.org/10.6100/IR674892 (see Appendix F).
