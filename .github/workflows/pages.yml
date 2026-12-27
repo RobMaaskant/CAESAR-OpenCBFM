@@ -18,8 +18,17 @@ jobs:
         with:
           ref: refs/tags/v0.1.0
           persist-credentials: false
-      - name: Check published download
-        run: curl --fail --location --silent --show-error --output /dev/null https://github.com/RobMaaskant/CAESAR-OpenCBFM/releases/download/v0.1.0/CAESAR-OpenCBFM-0.1.0.zip
+      - name: Check out the reviewed website updates
+        uses: actions/checkout@v6
+        with:
+          ref: b23a7998cf6beb01caf235e169bf852f2d0ed344
+          path: website-updates
+          sparse-checkout: docs
+          persist-credentials: false
+      - name: Apply only the four updated site files to the tagged release
+        run: cp website-updates/docs/{index.html,app.js,projects.js,impact.js} docs/
+      - name: Check published download without fetching the archive
+        run: curl --head --fail --location --silent --show-error --output /dev/null https://github.com/RobMaaskant/CAESAR-OpenCBFM/releases/download/v0.1.0/CAESAR-OpenCBFM-0.1.0.zip
       - run: python3 tools/build_pages.py
       - uses: actions/upload-pages-artifact@v4
         with:
